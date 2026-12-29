@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MH Tikka Point &amp; Restaurant — Malakwal | Live Charcoal BBQ &amp; Karahi</title>
+  <meta name="description" content="Order sizzling charcoal BBQ, chicken tikka, seekh kebabs, fresh iron-wok karahi, and tandoori naan online from MH Tikka Point &amp; Restaurant in Malakwal. Fast delivery, live order tracking &amp; table reservations." />
+  <meta name="theme-color" content="#c94e1b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MH Tikka" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brand-logo" aria-label="MH Tikka Point &amp; Restaurant Home">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="assets/icon-192.png" alt="" width="38" height="38" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-name" id="header-brand-name">MH Tikka Point</span>
+          <span class="brand-sub" id="header-brand-sub">&amp; Restaurant &bull; Malakwal</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#menu" class="nav-link">Menu</a>
+        <a href="#deals" class="nav-link">Deals</a>
+        <a href="#track" class="nav-link">Track Order</a>
+        <a href="#reserve" class="nav-link">Reserve</a>
+        <a href="#location" class="nav-link">Location</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn-ghost install-trigger" id="install-app-btn" aria-label="Install App">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Install</span>
+        </button>
+
+        <button type="button" class="btn-ghost customer-trigger" id="customer-auth-btn" aria-label="Customer Sign In">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span id="customer-auth-label">Sign In</span>
+        </button>
+
+        <button type="button" class="btn-ghost admin-trigger" id="open-admin-btn" aria-label="Open Admin Panel">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span>Admin</span>
+        </button>
+
+        <button type="button" class="btn-cart" id="open-cart-btn" aria-label="Open Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span class="cart-label">Cart</span>
+          <span class="cart-count" id="header-cart-count">0</span>
+        </button>
+
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Nav -->
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="#menu" class="mobile-nav-link">Menu</a>
+      <a href="#deals" class="mobile-nav-link">Special Deals</a>
+      <a href="#track" class="mobile-nav-link">Track My Order</a>
+      <a href="#reserve" class="mobile-nav-link">Reserve a Table</a>
+      <a href="#location" class="mobile-nav-link">Location &amp; Timings</a>
+      <a href="#reviews" class="mobile-nav-link">Customer Reviews</a>
+      <button type="button" class="mobile-nav-link" id="mobile-install-btn">Install App on Phone</button>
+      <button type="button" class="mobile-nav-link" id="mobile-customer-btn">Sign In with Phone Number</button>
+      <button type="button" class="mobile-nav-link mobile-admin-link" id="mobile-admin-btn">Admin Login</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero" aria-label="Welcome">
+      <div class="hero-media">
+        <img src="assets/hero.jpg" id="hero-img" alt="Sizzling charcoal BBQ platter at MH Tikka Point &amp; Restaurant with seekh kebabs, chicken tikka, malai boti, mint raita, and butter naan" class="hero-img" />
+        <div class="hero-overlay"></div>
+      </div>
+
+      <div class="container hero-content">
+        <div class="hero-eyebrow" id="hero-eyebrow">Malakwal &bull; Live Charcoal Grill &amp; Iron-Wok Karahi</div>
+        <h1 class="hero-title" id="hero-title">MH Tikka Point &amp; Restaurant</h1>
+        <p class="hero-subtitle" id="hero-subtitle">
+          Authentic smoky tikka, juicy seekh kebabs, fresh desi karahi cooked to order, and hot tandoori naan — straight from our coals to your table in Malakwal.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#menu" class="btn btn-primary btn-lg" id="hero-order-btn">
+            Explore Menu
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+          <a href="#track" class="btn btn-outline-light btn-lg" id="hero-track-btn">Track Order</a>
+          <a href="#reserve" class="btn btn-outline-light btn-lg" id="hero-reserve-btn">Book a Table</a>
+          <a href="#" class="btn btn-whatsapp btn-lg" id="hero-wa-btn" target="_blank" rel="noopener noreferrer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.2-.15.31-.29.48-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.14.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.12.07.69-.17 1.38z"/>
+            </svg>
+            WhatsApp Order
+          </a>
+        </div>
+
+        <div class="hero-stats" role="list">
+          <div class="hero-stat" role="listitem">
+            <span class="stat-label">Opening Hours</span>
+            <span class="stat-value" id="hero-hours">4:00 PM – 1:00 AM</span>
+          </div>
+          <div class="hero-stat" role="listitem">
+            <span class="stat-label">Min. Delivery Order</span>
+            <span class="stat-value" id="hero-min-order">Rs. 500</span>
+          </div>
+          <div class="hero-stat" role="listitem">
+            <span class="stat-label">Free Delivery</span>
+            <span class="stat-value" id="hero-free-delivery">Above Rs. 2,500</span>
+          </div>
+          <div class="hero-stat" role="listitem">
+            <span class="stat-label">Customer Rating</span>
+            <span class="stat-value" id="hero-rating">4.8 ★ (Reviews)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Special Deals Section -->
+    <section class="section deals-section" id="deals">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Best Value Combos</p>
+            <h2 class="section-title">Family Deals &amp; Platters</h2>
+          </div>
+          <p class="section-desc">Curated charcoal feasts for family dinners, dawat nights, and friend gatherings — served with mint raita &amp; fresh tandoori naan.</p>
+        </div>
+
+        <div class="deals-grid" id="deals-grid"></div>
+      </div>
+    </section>
+
+    <!-- Full Interactive Menu Section -->
+    <section class="section menu-section" id="menu">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Freshly Prepared to Order</p>
+            <h2 class="section-title">Our Full Menu</h2>
+          </div>
+          <div class="menu-search-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="search" id="menu-search" class="menu-search" placeholder="Search tikka, karahi, kebab, naan..." aria-label="Search menu items" />
+          </div>
+        </div>
+
+        <div class="category-bar" id="category-bar" role="tablist" aria-label="Menu categories"></div>
+
+        <div class="menu-meta-bar">
+          <span id="menu-count-label">Showing all dishes</span>
+          <span class="delivery-policy-pill" id="menu-min-order-pill">Min. delivery: Rs. 500 &bull; Free above Rs. 2,500</span>
+        </div>
+
+        <div class="menu-grid" id="menu-grid"></div>
+      </div>
+    </section>
+
+    <!-- Customer Order Tracking Section -->
+    <section class="section track-section" id="track">
+      <div class="container">
+        <div class="track-card">
+          <div class="track-head">
+            <div>
+              <p class="section-kicker">Live Order Status</p>
+              <h2 class="section-title">Track Your Order</h2>
+              <p class="section-desc">Enter your Order ID or mobile number to see if our kitchen has started preparing or dispatched your order.</p>
+            </div>
+            <form id="track-order-form" class="track-form">
+              <input type="text" id="track-query-input" placeholder="Order ID (e.g. MH-12345) or phone..." required />
+              <button type="submit" class="btn btn-primary">Check Status</button>
+            </form>
+          </div>
+
+          <div id="track-result" class="track-result" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table Reservation Section -->
+    <section class="section reserve-section" id="reserve">
+      <div class="container reserve-layout">
+        <div class="reserve-info">
+          <p class="section-kicker section-kicker-light">Dine-In Experience</p>
+          <h2 class="section-title title-light" id="reserve-heading">Reserve Your Table at MH Tikka Point</h2>
+          <p class="reserve-lead">
+            Planning a family dinner, birthday gathering, or late-night BBQ hangout? Book your table ahead and enjoy hot sizzling service with zero wait.
+          </p>
+
+          <ul class="reserve-features">
+            <li>
+              <span class="feature-dot" aria-hidden="true"></span>
+              <div>
+                <strong>Separate Family Hall</strong>
+                <span>Comfortable, air-conditioned seating designed for families.</span>
+              </div>
+            </li>
+            <li>
+              <span class="feature-dot" aria-hidden="true"></span>
+              <div>
+                <strong>Open-Air BBQ Courtyard</strong>
+                <span>Fresh evening breeze beside the live glowing charcoal grill.</span>
+              </div>
+            </li>
+            <li>
+              <span class="feature-dot" aria-hidden="true"></span>
+              <div>
+                <strong>Group &amp; Dawat Bookings</strong>
+                <span>Pre-arrange platters and karahi for parties of 8 to 40 guests.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <form class="reserve-card" id="reservation-form">
+          <h3>Book a Table</h3>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="res-name">Full Name</label>
+              <input type="text" id="res-name" required placeholder="e.g. Bilal Ahmed" />
+            </div>
+            <div class="form-field">
+              <label for="res-phone">Phone / WhatsApp</label>
+              <input type="tel" id="res-phone" required placeholder="03XX-XXXXXXX" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="res-date">Date</label>
+              <input type="date" id="res-date" required />
+            </div>
+            <div class="form-field">
+              <label for="res-time">Time Slot</label>
+              <select id="res-time" required>
+                <option value="5:00 PM">5:00 PM</option>
+                <option value="6:00 PM">6:00 PM</option>
+                <option value="7:00 PM">7:00 PM</option>
+                <option value="8:00 PM" selected>8:00 PM</option>
+                <option value="9:00 PM">9:00 PM</option>
+                <option value="10:00 PM">10:00 PM</option>
+                <option value="11:00 PM">11:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="res-guests">Number of Guests</label>
+              <select id="res-guests" required>
+                <option value="2">2 Guests</option>
+                <option value="4" selected>4 Guests</option>
+                <option value="6">6 Guests</option>
+                <option value="8">8 Guests</option>
+                <option value="12">10–15 Guests</option>
+                <option value="20">16+ Group Dawat</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="res-seating">Seating Area</label>
+              <select id="res-seating" required>
+                <option value="Family Hall (AC)">Family Hall (AC)</option>
+                <option value="Open-Air Courtyard">Open-Air Courtyard</option>
+                <option value="Main Dining Hall">Main Dining Hall</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="res-notes">Special Request (Optional)</label>
+            <textarea id="res-notes" rows="2" placeholder="Birthday setup, high chair, mild spice preference..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="res-submit-btn">Confirm Table Reservation</button>
+          <div class="res-feedback" id="res-feedback" hidden></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Location & Timings Section -->
+    <section class="section location-section" id="location">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Visit or Order Delivery</p>
+            <h2 class="section-title">Location &amp; Opening Hours</h2>
+          </div>
+        </div>
+
+        <div class="location-grid">
+          <div class="map-card">
+            <div class="map-visual" role="img" aria-label="Map illustration of Malakwal, District Mandi Bahauddin, Punjab">
+              <svg viewBox="0 0 600 320" class="map-svg" xmlns="http://www.w3.org/2000/svg">
+                <rect width="600" height="320" fill="#EDE2D2" />
+                <path d="M40 30 Q140 10 180 95 L90 125 Z" fill="#D5DEC8" />
+                <path d="M430 190 Q530 175 565 265 L455 290 Z" fill="#D5DEC8" />
+                <path d="M0 110 L600 130" stroke="#FAF5EE" stroke-width="10" />
+                <path d="M0 225 L600 205" stroke="#FAF5EE" stroke-width="8" />
+                <path d="M160 0 L195 320" stroke="#FAF5EE" stroke-width="8" />
+                <path d="M420 0 L385 320" stroke="#FAF5EE" stroke-width="9" />
+                <path d="M0 275 Q170 210 300 160 T600 45" stroke="#FFFFFF" stroke-width="18" fill="none" />
+                <path d="M0 275 Q170 210 300 160 T600 45" stroke="#E5B97A" stroke-width="3" stroke-dasharray="10 8" fill="none" />
+                <text x="85" y="255" fill="#6F5B4B" font-size="11" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" transform="rotate(-19 85 255)">Main Road, Malakwal</text>
+                <text x="415" y="102" fill="#6F5B4B" font-size="11" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" transform="rotate(-21 415 102)">Mandi Bahauddin Rd</text>
+                <text x="300" y="288" text-anchor="middle" fill="#8A7664" font-size="12" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" letter-spacing="2" id="map-city-label">MALAKWAL &bull; PUNJAB</text>
+                <ellipse cx="300" cy="166" rx="18" ry="6" fill="rgba(35,26,20,0.22)" />
+                <circle cx="300" cy="162" r="24" fill="rgba(217,93,36,0.18)" />
+                <path d="M300 105 C281 105 266 120 266 139 C266 160 300 168 300 168 C300 168 334 160 334 139 C334 120 319 105 300 105 Z" fill="#C94E1B" />
+                <circle cx="300" cy="138" r="10" fill="#FFF8EF" />
+                <rect x="190" y="56" width="220" height="36" rx="8" fill="#1F1712" />
+                <text x="300" y="79" text-anchor="middle" fill="#FFF7EC" font-size="13" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" id="map-pin-label">MH Tikka Point &amp; Restaurant</text>
+              </svg>
+            </div>
+            <div class="map-footer">
+              <div>
+                <strong id="location-address-display">Main Road, Near Railway Station, Malakwal, District Mandi Bahauddin</strong>
+                <span id="location-delivery-note">Min. delivery order Rs. 500 &bull; Free delivery above Rs. 2,500.</span>
+              </div>
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=Malakwal+Punjab+Pakistan" id="directions-link" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
+                Open in Google Maps
+              </a>
+            </div>
+          </div>
+
+          <div class="contact-card">
+            <h3>Opening Hours</h3>
+            <ul class="hours-list">
+              <li><span>Monday – Thursday</span><strong id="hours-weekday">4:00 PM – 1:00 AM</strong></li>
+              <li><span>Friday</span><strong id="hours-friday">2:30 PM – 1:30 AM</strong></li>
+              <li><span>Saturday – Sunday</span><strong id="hours-weekend">3:00 PM – 2:00 AM</strong></li>
+            </ul>
+
+            <div class="contact-divider"></div>
+
+            <h3>Direct Contact</h3>
+            <div class="contact-rows">
+              <div class="contact-row">
+                <span class="contact-label">Phone / Call</span>
+                <a href="tel:+923001234567" id="contact-phone-link" class="contact-value">+92 300 1234567</a>
+              </div>
+              <div class="contact-row">
+                <span class="contact-label">WhatsApp Orders</span>
+                <a href="https://wa.me/923001234567" id="contact-wa-link" class="contact-value contact-wa" target="_blank" rel="noopener noreferrer">Chat on WhatsApp &rarr;</a>
+              </div>
+              <div class="contact-row">
+                <span class="contact-label">Services</span>
+                <span class="contact-value">Dine-In &bull; Takeaway &bull; Home Delivery</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Reviews Section -->
+    <section class="section reviews-section" id="reviews">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" id="reviews-kicker">Loved in Malakwal</p>
+            <h2 class="section-title">Customer Reviews</h2>
+          </div>
+          <button type="button" class="btn btn-outline-dark" id="open-review-btn">Write a Review</button>
+        </div>
+
+        <div class="reviews-grid" id="reviews-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong id="footer-brand-name">MH Tikka Point &amp; Restaurant</strong>
+        <p id="footer-tagline">Live charcoal BBQ, authentic karahi &amp; fresh tandoori naan in Malakwal.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#menu">Menu</a>
+        <a href="#deals">Deals</a>
+        <a href="#track">Track Order</a>
+        <a href="#reserve">Table Booking</a>
+        <a href="#location">Location</a>
+        <button type="button" class="footer-link-btn" id="footer-admin-btn">Admin</button>
+      </div>
+      <div class="footer-copy">
+        &copy; <span id="footer-year">2026</span> <span id="footer-copy-name">MH Tikka Point &amp; Restaurant</span>.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky Cart Bar -->
+  <div class="mobile-cart-bar" id="mobile-cart-bar" hidden>
+    <div class="mobile-cart-summary">
+      <span id="mobile-cart-count">0 items</span>
+      <strong id="mobile-cart-total">Rs. 0</strong>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="mobile-open-cart-btn">View Cart &rarr;</button>
+  </div>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="cart-backdrop" hidden></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Order Cart" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2>Your Order</h2>
+        <span class="drawer-subtitle" id="drawer-subtitle">0 items selected</span>
+      </div>
+      <button type="button" class="icon-close" id="close-cart-btn" aria-label="Close Cart">&times;</button>
+    </div>
+
+    <div class="drawer-body" id="cart-drawer-body">
+      <div class="cart-empty" id="cart-empty-state">
+        <p class="empty-title">Your plate is empty</p>
+        <p class="empty-sub">Add sizzling tikka, karahi, kebabs or deals from the menu to start your order.</p>
+        <button type="button" class="btn btn-primary btn-sm" id="cart-browse-btn">Browse Menu</button>
+      </div>
+
+      <div class="cart-items-list" id="cart-items-list"></div>
+
+      <div class="checkout-section" id="checkout-section" hidden>
+        <div class="delivery-tabs" role="group" aria-label="Order Type">
+          <button type="button" class="delivery-tab active" data-type="delivery">Delivery</button>
+          <button type="button" class="delivery-tab" data-type="takeaway">Takeaway</button>
+          <button type="button" class="delivery-tab" data-type="dinein">Dine-In</button>
+        </div>
+
+        <div class="min-order-alert" id="min-order-alert" hidden></div>
+
+        <div class="checkout-fields">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="co-name">Your Name</label>
+              <input type="text" id="co-name" placeholder="Full name" required />
+            </div>
+            <div class="form-field">
+              <label for="co-phone">Mobile / WhatsApp</label>
+              <input type="tel" id="co-phone" placeholder="03XX-XXXXXXX" required />
+            </div>
+          </div>
+
+          <div class="form-field" id="co-address-wrap">
+            <label for="co-address">Delivery Address</label>
+            <textarea id="co-address" rows="2" placeholder="Street / Mohalla, House #, nearby landmark..."></textarea>
+          </div>
+
+          <div class="form-field" id="co-table-wrap" hidden>
+            <label for="co-table">Table Number (Optional)</label>
+            <input type="text" id="co-table" placeholder="e.g. Family Hall T-4" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="co-payment">Payment Method</label>
+              <select id="co-payment">
+                <option value="Cash on Delivery">Cash on Delivery</option>
+                <option value="JazzCash / EasyPaisa">JazzCash / EasyPaisa</option>
+                <option value="Pay at Counter">Pay at Counter</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="co-notes">Kitchen Note</label>
+              <input type="text" id="co-notes" placeholder="Less spicy, extra chutney..." />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-footer" id="cart-drawer-footer" hidden>
+      <div class="totals-rows">
+        <div class="total-row"><span>Subtotal</span><span id="cart-subtotal">Rs. 0</span></div>
+        <div class="total-row" id="cart-delivery-row"><span>Delivery Fee</span><span id="cart-delivery-fee">Rs. 150</span></div>
+        <div class="total-row grand"><span>Total Payable</span><strong id="cart-grand-total">Rs. 0</strong></div>
+      </div>
+      <div class="checkout-btns">
+        <button type="button" class="btn btn-whatsapp btn-block" id="place-wa-order-btn">
+          Place Order &amp; Send on WhatsApp
+        </button>
+        <button type="button" class="btn btn-primary btn-block" id="place-direct-order-btn">
+          Confirm Order
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Dish Detail Modal -->
+  <div class="modal-backdrop" id="dish-modal" hidden>
+    <div class="modal-card dish-modal-card" role="dialog" aria-modal="true" aria-labelledby="dish-modal-title">
+      <button type="button" class="icon-close modal-close-abs" id="close-dish-modal" aria-label="Close">&times;</button>
+      <div class="dish-modal-media">
+        <img id="dish-modal-img" src="" alt="" />
+      </div>
+      <div class="dish-modal-body">
+        <p class="dish-modal-cat" id="dish-modal-cat"></p>
+        <h2 id="dish-modal-title"></h2>
+        <p class="dish-modal-desc" id="dish-modal-desc"></p>
+        <div class="dish-variants" id="dish-variants"></div>
+        <div class="form-field">
+          <label for="dish-modal-note">Special Instructions (Optional)</label>
+          <input type="text" id="dish-modal-note" placeholder="e.g. Well charred, extra green chilies, no onion..." />
+        </div>
+        <div class="dish-modal-footer">
+          <div class="qty-control qty-lg">
+            <button type="button" id="dish-qty-dec" aria-label="Decrease quantity">&minus;</button>
+            <span id="dish-qty-val">1</span>
+            <button type="button" id="dish-qty-inc" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" id="dish-add-confirm">
+            Add to Cart &mdash; <span id="dish-modal-price">Rs. 0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Write Review Modal -->
+  <div class="modal-backdrop" id="review-modal" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+      <div class="modal-head">
+        <h2 id="review-modal-title">Share Your Experience</h2>
+        <button type="button" class="icon-close" id="close-review-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="review-form" class="modal-form">
+        <div class="form-field">
+          <label for="rev-name">Your Name</label>
+          <input type="text" id="rev-name" required placeholder="e.g. Usman Tariq" />
+        </div>
+        <div class="form-field">
+          <label>Rating</label>
+          <div class="star-picker" id="star-picker" role="radiogroup" aria-label="Rating">
+            <button type="button" class="star-btn active" data-val="1">★</button>
+            <button type="button" class="star-btn active" data-val="2">★</button>
+            <button type="button" class="star-btn active" data-val="3">★</button>
+            <button type="button" class="star-btn active" data-val="4">★</button>
+            <button type="button" class="star-btn active" data-val="5">★</button>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="rev-dish">Favourite Dish</label>
+          <input type="text" id="rev-dish" placeholder="e.g. Chicken Tikka &amp; Malai Boti" />
+        </div>
+        <div class="form-field">
+          <label for="rev-text">Your Review</label>
+          <textarea id="rev-text" rows="3" required placeholder="Tell others what you loved..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Post Review</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Phone Number Sign-In Modal -->
+  <div class="modal-backdrop" id="customer-login-modal" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="cust-modal-title">
+      <div class="modal-head">
+        <h2 id="cust-modal-title">Sign In with Phone Number</h2>
+        <button type="button" class="icon-close" id="close-cust-modal" aria-label="Close">&times;</button>
+      </div>
+      <p class="cust-modal-sub">Enter your name and mobile/WhatsApp number for faster ordering, live delivery updates, and special deals.</p>
+      <form id="customer-login-form" class="modal-form">
+        <div class="form-field">
+          <label for="cust-login-name">Full Name</label>
+          <input type="text" id="cust-login-name" required placeholder="e.g. Bilal Ahmed" />
+        </div>
+        <div class="form-field">
+          <label for="cust-login-phone">Mobile / WhatsApp Number</label>
+          <input type="tel" id="cust-login-phone" required placeholder="03XX-XXXXXXX" />
+        </div>
+        <div class="form-field">
+          <label for="cust-login-address">Delivery Address (Optional)</label>
+          <input type="text" id="cust-login-address" placeholder="Street / Mohalla, nearby landmark..." />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="cust-login-submit">Save &amp; Continue</button>
+        <button type="button" class="btn btn-outline-dark btn-block" id="cust-logout-btn" hidden>Sign Out / Switch Number</button>
+      </form>
+      <p class="cust-privacy-note">Your number is shared only with MH Tikka Point for order confirmation and updates.</p>
+    </div>
+  </div>
+
+  <!-- Install App Guide Modal -->
+  <div class="modal-backdrop" id="install-modal" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+      <div class="modal-head">
+        <h2 id="install-modal-title">Install App on Phone</h2>
+        <button type="button" class="icon-close" id="close-install-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="install-steps">
+        <p><strong>Android (Chrome):</strong> Tap the browser menu (<strong>⋮</strong>) &rarr; <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+        <p><strong>iPhone (Safari):</strong> Tap the <strong>Share</strong> button &rarr; <strong>Add to Home Screen</strong>.</p>
+        <p class="install-note">Once installed, the MH Tikka Point app opens full-screen from your home screen with fast loading and live order tracking.</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="close-install-ok">Got It</button>
+    </div>
+  </div>
+
+  <!-- Order Confirmation Modal -->
+  <div class="modal-backdrop" id="order-confirm-modal" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="oc-title">
+      <div class="oc-header">
+        <div class="oc-check" aria-hidden="true">&#10003;</div>
+        <h2 id="oc-title">Order Confirmed!</h2>
+        <p id="oc-order-id" class="oc-id"></p>
+      </div>
+      <div class="oc-summary" id="oc-summary"></div>
+      <div class="oc-actions">
+        <a href="#" id="oc-wa-link" class="btn btn-whatsapp btn-block" target="_blank" rel="noopener noreferrer">Send Receipt on WhatsApp</a>
+        <button type="button" class="btn btn-primary btn-block" id="oc-track-btn">Track This Order</button>
+        <button type="button" class="btn btn-outline-dark btn-block" id="close-oc-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel Full Modal (Strictly behind PIN) -->
+  <div class="modal-backdrop admin-backdrop" id="admin-modal" hidden>
+    <div class="admin-shell" role="dialog" aria-modal="true" aria-label="Restaurant Admin Panel">
+      <div class="admin-topbar">
+        <div>
+          <h2>Admin Control Panel</h2>
+          <span class="admin-sub" id="admin-brand-sub">MH Tikka Point &amp; Restaurant — Malakwal</span>
+        </div>
+        <div class="admin-topbar-actions">
+          <span class="sync-badge" id="sync-status-badge">Local Mode</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="sound-toggle-btn" hidden title="New order alert sound">Sound: On</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="admin-logout-btn" hidden>Lock</button>
+          <button type="button" class="icon-close" id="close-admin-btn" aria-label="Close Admin Panel">&times;</button>
+        </div>
+      </div>
+
+      <!-- PIN Gate -->
+      <div class="admin-login" id="admin-login">
+        <div class="login-card">
+          <h3>Admin Sign In</h3>
+          <p>Protected area for restaurant management — view orders, bills, customer details, menu items, QR code, and settings.</p>
+          <form id="admin-pin-form">
+            <input type="password" id="admin-pin-input" inputmode="numeric" maxlength="10" placeholder="Enter PIN" autocomplete="off" required />
+            <button type="submit" class="btn btn-primary btn-block">Unlock Admin Panel</button>
+          </form>
+          <p class="pin-hint">Default PIN: <strong>1234</strong> (change anytime in Settings)</p>
+          <p class="pin-error" id="admin-pin-error" hidden>Incorrect PIN. Please try again.</p>
+        </div>
+      </div>
+
+      <!-- Admin Workspace -->
+      <div class="admin-workspace" id="admin-workspace" hidden>
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab active" data-tab="orders">Orders <span class="tab-pill" id="tab-orders-count">0</span></button>
+          <button type="button" class="admin-tab" data-tab="customers">Customers &amp; Deals</button>
+          <button type="button" class="admin-tab" data-tab="menu">Menu &amp; Categories</button>
+          <button type="button" class="admin-tab" data-tab="reservations">Reservations <span class="tab-pill" id="tab-res-count">0</span></button>
+          <button type="button" class="admin-tab" data-tab="qrcode">QR Code &amp; Share</button>
+          <button type="button" class="admin-tab" data-tab="settings">Settings &amp; Sync</button>
+        </div>
+
+        <div class="admin-content">
+          <!-- Orders Tab -->
+          <div class="admin-pane active" id="pane-orders">
+            <div class="kpi-row" id="admin-kpis"></div>
+            <div class="pane-toolbar">
+              <div>
+                <h3>Incoming &amp; Recent Orders</h3>
+                <p class="pane-note">Full timestamp, phone, delivery address, itemized bill, and dispatch control.</p>
+              </div>
+              <div class="toolbar-actions">
+                <select id="admin-order-filter" class="record-status-select" aria-label="Filter orders by status">
+                  <option value="ALL">All Statuses</option>
+                  <option value="New">New</option>
+                  <option value="Preparing">Preparing</option>
+                  <option value="Dispatched">Dispatched</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+                <button type="button" class="btn btn-outline-dark btn-sm" id="test-bell-btn">Test Bell</button>
+              </div>
+            </div>
+            <div class="admin-list" id="admin-orders-list"></div>
+          </div>
+
+          <!-- Customers & Deals Tab -->
+          <div class="admin-pane" id="pane-customers">
+            <div class="pane-toolbar">
+              <div>
+                <h3>Customer Directory &amp; WhatsApp Deals</h3>
+                <p class="pane-note">Select 1, 2, or all customers to send a deal message safely via WhatsApp — or export CSV for WhatsApp Business Broadcast.</p>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="btn btn-outline-dark btn-sm" id="export-customers-csv">Export CSV</button>
+              </div>
+            </div>
+
+            <div class="deal-composer">
+              <div class="form-field">
+                <label for="deal-msg-input">Deal / Offer Message</label>
+                <textarea id="deal-msg-input" rows="2" placeholder="Assalam-o-Alaikum! Tonight's Special at MH Tikka Point: Family BBQ Platter Rs. 3,450 + Free Delivery! Order now."></textarea>
+              </div>
+              <div class="composer-actions">
+                <div class="select-btns">
+                  <button type="button" class="btn-tiny" id="select-all-cust">Select All</button>
+                  <button type="button" class="btn-tiny" id="clear-all-cust">Clear</button>
+                  <span id="selected-cust-count" class="pane-note">0 selected</span>
+                </div>
+                <button type="button" class="btn btn-whatsapp btn-sm" id="prepare-wa-links">Generate WhatsApp Send Links</button>
+              </div>
+              <div id="wa-send-queue" class="wa-send-queue" hidden></div>
+            </div>
+
+            <div class="admin-menu-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th style="width:42px"><span class="sr-only">Select</span></th>
+                    <th>Customer</th>
+                    <th>Phone / WhatsApp</th>
+                    <th>Orders</th>
+                    <th>Total Spent</th>
+                    <th>Quick Send</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-customers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Menu & Categories Manager Tab -->
+          <div class="admin-pane" id="pane-menu">
+            <!-- Category Manager -->
+            <div class="cat-manager-card">
+              <div class="cat-manager-head">
+                <div>
+                  <h3>Categories</h3>
+                  <p class="pane-note">Add or remove menu categories shown to customers.</p>
+                </div>
+                <form id="add-cat-form" class="add-cat-form">
+                  <input type="text" id="new-cat-name" placeholder="e.g. Fast Food, Drinks..." required />
+                  <button type="submit" class="btn btn-outline-dark btn-sm">+ Add Category</button>
+                </form>
+              </div>
+              <div class="cat-chips-list" id="admin-cat-chips"></div>
+            </div>
+
+            <div class="pane-toolbar">
+              <div>
+                <h3>Menu Items</h3>
+                <p class="pane-note">Edit names, prices, Half/Full sizes, spice level, descriptions, photos, or availability.</p>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="btn btn-outline-dark btn-sm" id="reset-menu-btn">Reset Sample Menu</button>
+                <button type="button" class="btn btn-primary btn-sm" id="add-dish-btn">+ Add New Dish</button>
+              </div>
+            </div>
+
+            <!-- Inline Add / Edit Dish Form -->
+            <form class="dish-editor" id="dish-editor" hidden>
+              <h4 id="dish-editor-title">Add New Dish</h4>
+              <input type="hidden" id="ed-id" />
+              <div class="form-row-3">
+                <div class="form-field">
+                  <label for="ed-name">Dish Name</label>
+                  <input type="text" id="ed-name" required placeholder="e.g. Chicken Tikka Leg" />
+                </div>
+                <div class="form-field">
+                  <label for="ed-category">Category</label>
+                  <select id="ed-category" required></select>
+                </div>
+                <div class="form-field">
+                  <label for="ed-price">Base Price (PKR)</label>
+                  <input type="number" id="ed-price" min="1" required placeholder="450" />
+                </div>
+              </div>
+              <div class="form-row-3">
+                <div class="form-field">
+                  <label for="ed-full-price">Full / Large Price (Optional)</label>
+                  <input type="number" id="ed-full-price" min="1" placeholder="e.g. 2200 for Full Karahi" />
+                </div>
+                <div class="form-field">
+                  <label for="ed-spice">Spice Level</label>
+                  <select id="ed-spice">
+                    <option value="Mild">Mild</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Spicy">Spicy</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="ed-tag">Highlight Tag</label>
+                  <select id="ed-tag">
+                    <option value="">None</option>
+                    <option value="Popular">Popular</option>
+                    <option value="Chef Special">Chef Special</option>
+                    <option value="Deal">Deal</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="ed-desc">Description</label>
+                  <input type="text" id="ed-desc" placeholder="Short appetizing description..." />
+                </div>
+                <div class="form-field">
+                  <label for="ed-photo-preset">Photo (Preset or Upload)</label>
+                  <div class="photo-input-row">
+                    <select id="ed-photo-preset">
+                      <option value="assets/tikka.jpg">Chicken Tikka</option>
+                      <option value="assets/tikka_chest.jpg">Tikka Chest</option>
+                      <option value="assets/malai_boti.jpg">Malai Boti</option>
+                      <option value="assets/kebab.jpg">Seekh Kebabs</option>
+                      <option value="assets/beef_kebab.jpg">Beef Kebabs</option>
+                      <option value="assets/chicken_karahi.jpg">Chicken Karahi</option>
+                      <option value="assets/mutton_karahi.jpg">Mutton Karahi</option>
+                      <option value="assets/platter.jpg">BBQ Platter</option>
+                      <option value="assets/naan.jpg">Butter Naan</option>
+                      <option value="assets/garlic_naan.jpg">Garlic Naan</option>
+                      <option value="assets/raita.jpg">Mint Raita</option>
+                    </select>
+                    <label class="btn btn-outline-dark btn-sm upload-btn">
+                      Upload
+                      <input type="file" id="ed-photo-file" accept="image/*" hidden />
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="editor-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="cancel-dish-edit">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm">Save Dish</button>
+              </div>
+            </form>
+
+            <div class="admin-menu-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Dish</th>
+                    <th>Category</th>
+                    <th>Price (PKR)</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-menu-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Reservations Tab -->
+          <div class="admin-pane" id="pane-reservations">
+            <div class="pane-toolbar">
+              <div>
+                <h3>Table Reservations</h3>
+                <p class="pane-note">Confirm or manage incoming family and group table bookings.</p>
+              </div>
+            </div>
+            <div class="admin-list" id="admin-res-list"></div>
+          </div>
+
+          <!-- QR Code & Share Tab -->
+          <div class="admin-pane" id="pane-qrcode">
+            <div class="qr-layout">
+              <div class="qr-controls">
+                <h3>Customer App QR Code</h3>
+                <p class="pane-note">Print this QR code for tables, menu cards, flyers, or your counter. Customers scan it with their phone camera to open the menu, order online, or install the app.</p>
+
+                <div class="form-field" style="margin-top:1rem">
+                  <label for="qr-url-input">Live App Link (URL)</label>
+                  <input type="url" id="qr-url-input" placeholder="https://mhtikkapoint.netlify.app" />
+                </div>
+
+                <div class="qr-btn-row">
+                  <button type="button" class="btn btn-primary btn-sm" id="qr-generate-btn">Update QR Code</button>
+                  <button type="button" class="btn btn-outline-dark btn-sm" id="qr-download-btn">Download Poster PNG</button>
+                  <button type="button" class="btn btn-outline-dark btn-sm" id="qr-print-btn">Print Poster</button>
+                </div>
+
+                <div class="go-live-card">
+                  <h4>How to Put This App Online (Free)</h4>
+                  <ol>
+                    <li>Take the <strong>mh-tikka-point-ready.zip</strong> folder and drag it onto <strong>app.netlify.com/drop</strong> (free instant HTTPS link).</li>
+                    <li>Paste that new link above to generate your permanent table QR code.</li>
+                    <li>For live real-time orders across all phones, paste your free <strong>Firebase Web Config</strong> inside <em>Settings &amp; Sync</em>.</li>
+                  </ol>
+                </div>
+              </div>
+
+              <div class="qr-poster-wrap">
+                <div class="qr-poster" id="qr-poster">
+                  <img src="assets/icon-192.png" alt="MH Tikka logo" class="qr-logo" />
+                  <h4 id="qr-poster-title">MH Tikka Point &amp; Restaurant</h4>
+                  <p class="qr-poster-sub" id="qr-poster-sub">Scan to Order &bull; Install App &bull; Track Order</p>
+                  <div class="qr-box" id="qr-canvas-box"></div>
+                  <p class="qr-poster-url" id="qr-poster-url"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings & Cloud Sync Tab -->
+          <div class="admin-pane" id="pane-settings">
+            <form id="admin-settings-form" class="settings-form">
+              <h3>Restaurant Information &amp; Hero Branding</h3>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="set-name">Restaurant Name</label>
+                  <input type="text" id="set-name" required />
+                </div>
+                <div class="form-field">
+                  <label for="set-city">City / Area Tag</label>
+                  <input type="text" id="set-city" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="set-eyebrow">Hero Top Tagline</label>
+                  <input type="text" id="set-eyebrow" required />
+                </div>
+                <div class="form-field">
+                  <label for="set-hero-upload">Hero Banner Photo</label>
+                  <div class="photo-input-row">
+                    <label class="btn btn-outline-dark btn-sm upload-btn">
+                      Upload New Hero Banner
+                      <input type="file" id="set-hero-upload" accept="image/*" hidden />
+                    </label>
+                    <button type="button" class="btn-tiny" id="reset-hero-btn">Reset Default</button>
+                  </div>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="set-subtitle">Hero Description</label>
+                <input type="text" id="set-subtitle" required />
+              </div>
+              <div class="form-field">
+                <label for="set-address">Full Address</label>
+                <input type="text" id="set-address" required />
+              </div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="set-whatsapp">WhatsApp Number (with 92 country code, no +)</label>
+                  <input type="text" id="set-whatsapp" required placeholder="923001234567" />
+                </div>
+                <div class="form-field">
+                  <label for="set-phone">Display Phone Number</label>
+                  <input type="text" id="set-phone" required placeholder="+92 300 1234567" />
+                </div>
+              </div>
+              <div class="form-row-3">
+                <div class="form-field">
+                  <label for="set-hours-weekday">Mon–Thu Hours</label>
+                  <input type="text" id="set-hours-weekday" required />
+                </div>
+                <div class="form-field">
+                  <label for="set-hours-friday">Friday Hours</label>
+                  <input type="text" id="set-hours-friday" required />
+                </div>
+                <div class="form-field">
+                  <label for="set-hours-weekend">Sat–Sun Hours</label>
+                  <input type="text" id="set-hours-weekend" required />
+                </div>
+              </div>
+
+              <h3 style="margin-top:1.25rem">Delivery Rules &amp; Security</h3>
+              <div class="form-row-4">
+                <div class="form-field">
+                  <label for="set-min-order">Min. Delivery Order (PKR)</label>
+                  <input type="number" id="set-min-order" min="0" required />
+                </div>
+                <div class="form-field">
+                  <label for="set-delivery-fee">Delivery Fee (PKR)</label>
+                  <input type="number" id="set-delivery-fee" min="0" required />
+                </div>
+                <div class="form-field">
+                  <label for="set-free-threshold">Free Delivery Above (PKR)</label>
+                  <input type="number" id="set-free-threshold" min="0" required />
+                </div>
+                <div class="form-field">
+                  <label for="set-pin">Admin PIN</label>
+                  <input type="text" id="set-pin" minlength="4" maxlength="10" required />
+                </div>
+              </div>
+
+              <div class="settings-actions">
+                <button type="submit" class="btn btn-primary">Save All Settings</button>
+                <button type="button" class="btn btn-outline-dark" id="export-data-btn">Download Backup (JSON)</button>
+                <label class="btn btn-outline-dark upload-btn">
+                  Restore Backup (JSON)
+                  <input type="file" id="import-data-input" accept="application/json" hidden />
+                </label>
+              </div>
+              <p class="settings-saved" id="settings-saved" hidden>All settings saved and applied across the app.</p>
+            </form>
+
+            <!-- Live Firebase Cloud Sync -->
+            <div class="settings-form" style="margin-top:1rem">
+              <h3>Live Cloud Sync (Real-Time Across All Phones)</h3>
+              <p class="pane-note" style="margin-bottom:0.85rem">Paste your free Google Firebase Web Config JSON (Firestore enabled) to sync menu, settings, orders, and reservations live between customer phones and your mobile Admin Panel.</p>
+              <div class="form-field">
+                <label for="firebase-config-input">Firebase Config JSON</label>
+                <textarea id="firebase-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+              </div>
+              <div class="settings-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="connect-firebase-btn">Connect Live Sync</button>
+                <button type="button" class="btn btn-outline-dark btn-sm" id="disconnect-firebase-btn">Disconnect (Use Local Mode)</button>
+              </div>
+              <p class="pane-note" id="firebase-sync-msg" style="margin-top:0.6rem"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="vendor/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

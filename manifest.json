@@ -1,0 +1,26 @@
+{
+  "name": "MH Tikka Point & Restaurant",
+  "short_name": "MH Tikka",
+  "description": "Live charcoal BBQ, chicken tikka, seekh kebabs, iron-wok karahi & fresh tandoori naan in Malakwal. Order online & track your order live.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#16110d",
+  "theme_color": "#c94e1b",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
