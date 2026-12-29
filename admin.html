@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MH Orders — Restaurant Admin &amp; Order Receiver</title>
+  <meta name="theme-color" content="#16110d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MH Orders" />
+  <link rel="manifest" href="manifest-admin.json" />
+  <link rel="apple-touch-icon" href="assets/icon-admin-192.png" />
+  <link rel="icon" type="image/png" href="assets/icon-admin-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="admin-app-body">
+  <!-- Full-Screen Password / PIN Login (always shows first) -->
+  <div class="admin-app-login" id="admin-login-screen">
+    <div class="admin-app-login-card">
+      <img src="assets/icon-admin-192.png" alt="MH Orders" class="admin-app-login-logo" />
+      <h1>MH Orders</h1>
+      <p id="login-restaurant-name">MH Tikka Point &amp; Restaurant — Order Receiving App</p>
+      <form id="app-pin-form">
+        <input type="password" id="app-pin-input" inputmode="numeric" maxlength="12" placeholder="PIN" autocomplete="off" required />
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Unlock Order Console</button>
+      </form>
+      <p class="pin-hint">Default PIN: <strong>1234</strong> (change anytime inside Settings)</p>
+      <p class="pin-error" id="app-pin-error" hidden>Incorrect PIN. Please try again.</p>
+      <div style="margin-top:1.15rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.84rem">
+        <a href="index.html" style="color:var(--ember-dark);font-weight:700">Open Customer Menu &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Admin Order-Receiving Workspace -->
+  <div class="admin-app-shell" id="admin-app-shell" hidden>
+    <header class="admin-app-header">
+      <div class="admin-app-brand">
+        <img src="assets/icon-admin-192.png" alt="" />
+        <div>
+          <h2 id="top-brand-name">MH Orders</h2>
+          <span id="top-brand-sub">Order Receiving &bull; Malakwal</span>
+        </div>
+      </div>
+
+      <div class="admin-topbar-actions">
+        <span class="sync-badge" id="sync-status-badge">Local Mode</span>
+        <button type="button" class="btn-ghost" id="sound-toggle-btn">Bell: On</button>
+        <button type="button" class="btn-ghost" id="install-admin-btn">Install</button>
+        <button type="button" class="btn-ghost" id="lock-app-btn">Lock</button>
+      </div>
+    </header>
+
+    <nav class="admin-app-nav" role="tablist">
+      <button type="button" class="admin-tab active" data-tab="orders">Orders <span class="tab-pill" id="tab-orders-count">0</span></button>
+      <button type="button" class="admin-tab" data-tab="menu">Menu &amp; Photos</button>
+      <button type="button" class="admin-tab" data-tab="customers">Customers &amp; Deals</button>
+      <button type="button" class="admin-tab" data-tab="reservations">Reservations <span class="tab-pill" id="tab-res-count">0</span></button>
+      <button type="button" class="admin-tab" data-tab="qrcode">QR Code</button>
+      <button type="button" class="admin-tab" data-tab="settings">Settings &amp; Sync</button>
+    </nav>
+
+    <main class="admin-app-main">
+      <!-- Ringing Incoming Order Alert Banner -->
+      <div class="ring-banner" id="ring-banner" hidden>
+        <div>
+          <strong id="ring-banner-title">New Order Ringing!</strong>
+          <span>Tap Accept or Reject below to handle incoming order.</span>
+        </div>
+        <button type="button" class="btn btn-outline-light btn-sm" id="silence-ring-btn">Silence Bell</button>
+      </div>
+
+      <!-- Tab 1: Orders -->
+      <section class="admin-pane active" id="pane-orders">
+        <div class="kpi-row" id="admin-kpis"></div>
+        <div class="pane-toolbar">
+          <div>
+            <h3>Live Order Receiving</h3>
+            <p class="pane-note">New orders ring automatically. Accept to start preparing, Dispatch when sent out, or Reject with reason.</p>
+          </div>
+          <div class="toolbar-actions">
+            <select id="admin-order-filter" class="record-status-select" aria-label="Filter orders">
+              <option value="ALL">All Orders</option>
+              <option value="New">New (Waiting)</option>
+              <option value="Preparing">Preparing</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Rejected / Cancelled</option>
+            </select>
+            <button type="button" class="btn btn-outline-dark btn-sm" id="test-ring-btn">+ Test Order Ring</button>
+          </div>
+        </div>
+        <div class="admin-list" id="admin-orders-list"></div>
+      </section>
+
+      <!-- Tab 2: Menu, Photos & Weight/Count Options -->
+      <section class="admin-pane" id="pane-menu">
+        <div class="cat-manager-card">
+          <div class="cat-manager-head">
+            <div>
+              <h3>Categories</h3>
+              <p class="pane-note">Add or remove menu categories.</p>
+            </div>
+            <form id="add-cat-form" class="add-cat-form">
+              <input type="text" id="new-cat-name" placeholder="e.g. Drinks, Fast Food..." required />
+              <button type="submit" class="btn btn-outline-dark btn-sm">+ Add Category</button>
+            </form>
+          </div>
+          <div class="cat-chips-list" id="admin-cat-chips"></div>
+        </div>
+
+        <div class="pane-toolbar">
+          <div>
+            <h3>Dishes, Photos, Prices &amp; Quantities</h3>
+            <p class="pane-note">Upload photos directly from your phone camera/gallery and set custom prices by Weight (Paao / Half Kg / 1 Kg), Count (2 pcs / 4 pcs / 12 pcs), Plate, or Fixed price.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="add-dish-btn">+ Add New Dish</button>
+          </div>
+        </div>
+
+        <!-- Dish Editor -->
+        <form class="dish-editor" id="dish-editor" hidden>
+          <h4 id="dish-editor-title">Add / Edit Dish</h4>
+          <input type="hidden" id="ed-id" />
+
+          <!-- Photo Preview & Upload -->
+          <div class="dish-photo-preview-box">
+            <img id="ed-photo-preview" src="assets/tikka.jpg" alt="Dish preview" />
+            <div class="photo-preview-actions">
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+                <label class="btn btn-primary btn-sm upload-btn">
+                  Upload / Change Photo
+                  <input type="file" id="ed-photo-file" accept="image/*" hidden />
+                </label>
+                <select id="ed-photo-preset" style="padding:0.42rem 0.65rem;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:#fff">
+                  <option value="assets/tikka.jpg">Preset: Chicken Tikka</option>
+                  <option value="assets/tikka_chest.jpg">Preset: Tikka Chest</option>
+                  <option value="assets/malai_boti.jpg">Preset: Malai Boti</option>
+                  <option value="assets/kebab.jpg">Preset: Seekh Kebabs</option>
+                  <option value="assets/beef_kebab.jpg">Preset: Beef Kebabs</option>
+                  <option value="assets/chicken_karahi.jpg">Preset: Chicken Karahi</option>
+                  <option value="assets/mutton_karahi.jpg">Preset: Mutton Karahi</option>
+                  <option value="assets/platter.jpg">Preset: BBQ Platter</option>
+                  <option value="assets/naan.jpg">Preset: Butter Naan</option>
+                  <option value="assets/garlic_naan.jpg">Preset: Garlic Naan</option>
+                  <option value="assets/raita.jpg">Preset: Mint Raita</option>
+                </select>
+              </div>
+              <span class="pane-note">Pick a preset photo or upload a real photo from your mobile gallery/camera.</span>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-field">
+              <label for="ed-name">Dish Name</label>
+              <input type="text" id="ed-name" required placeholder="e.g. Chicken Karahi" />
+            </div>
+            <div class="form-field">
+              <label for="ed-category">Category</label>
+              <select id="ed-category" required></select>
+            </div>
+            <div class="form-field">
+              <label for="ed-spice">Spice Level</label>
+              <select id="ed-spice">
+                <option value="Mild">Mild</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Spicy">Spicy</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="ed-desc">Description</label>
+              <input type="text" id="ed-desc" placeholder="Short description of ingredients &amp; taste..." />
+            </div>
+            <div class="form-field">
+              <label for="ed-tag">Highlight Tag</label>
+              <select id="ed-tag">
+                <option value="">None</option>
+                <option value="Popular">Popular</option>
+                <option value="Chef Special">Chef Special</option>
+                <option value="Deal">Deal</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Flexible Quantity / Weight / Count Builder -->
+          <div class="options-builder">
+            <div class="options-builder-head">
+              <strong>Quantity / Weight / Count &amp; Prices (PKR)</strong>
+              <button type="button" class="btn-tiny" id="add-option-row-btn">+ Add Custom Option</button>
+            </div>
+            <div class="unit-presets">
+              <button type="button" class="preset-pill" data-unit-preset="weight">Weight (Paao / Half Kg / 1 Kg)</button>
+              <button type="button" class="preset-pill" data-unit-preset="count">Count (2 pcs / 4 pcs / 6 pcs)</button>
+              <button type="button" class="preset-pill" data-unit-preset="plate">Plate (Half / Full Plate)</button>
+              <button type="button" class="preset-pill" data-unit-preset="single">Single (1 pc Fixed)</button>
+            </div>
+            <div class="options-rows" id="ed-options-rows"></div>
+          </div>
+
+          <div class="editor-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="cancel-dish-edit">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Dish &amp; Photo</button>
+          </div>
+        </form>
+
+        <div class="admin-menu-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Dish &amp; Photo</th>
+                <th>Category</th>
+                <th>Quantity / Prices</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-menu-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 3: Customers & Deals -->
+      <section class="admin-pane" id="pane-customers">
+        <div class="pane-toolbar">
+          <div>
+            <h3>Customer Phone Directory &amp; Deals</h3>
+            <p class="pane-note">Every customer who signs in, orders, or books a table is listed here. Send deals via WhatsApp or export CSV.</p>
+          </div>
+          <button type="button" class="btn btn-outline-dark btn-sm" id="export-customers-csv">Export CSV</button>
+        </div>
+
+        <div class="deal-composer">
+          <div class="form-field">
+            <label for="deal-msg-input">Deal / Offer Message</label>
+            <textarea id="deal-msg-input" rows="2" placeholder="Assalam-o-Alaikum! Today's Special at MH Tikka Point: Family BBQ Platter Rs. 3,450 + Free Delivery!"></textarea>
+          </div>
+          <div class="composer-actions">
+            <div class="select-btns">
+              <button type="button" class="btn-tiny" id="select-all-cust">Select All</button>
+              <button type="button" class="btn-tiny" id="clear-all-cust">Clear</button>
+              <span id="selected-cust-count" class="pane-note">0 selected</span>
+            </div>
+            <button type="button" class="btn btn-whatsapp btn-sm" id="prepare-wa-links">Generate WhatsApp Send Links</button>
+          </div>
+          <div id="wa-send-queue" class="wa-send-queue" hidden></div>
+        </div>
+
+        <div class="admin-menu-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th style="width:42px"><span class="sr-only">Select</span></th>
+                <th>Customer</th>
+                <th>Phone / WhatsApp</th>
+                <th>Orders</th>
+                <th>Total Spent</th>
+                <th>Message</th>
+              </tr>
+            </thead>
+            <tbody id="admin-customers-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 4: Reservations -->
+      <section class="admin-pane" id="pane-reservations">
+        <div class="pane-toolbar">
+          <div>
+            <h3>Table Reservations</h3>
+            <p class="pane-note">Confirm or manage table bookings.</p>
+          </div>
+        </div>
+        <div class="admin-list" id="admin-res-list"></div>
+      </section>
+
+      <!-- Tab 5: QR Code for Customer App -->
+      <section class="admin-pane" id="pane-qrcode">
+        <div class="qr-layout">
+          <div class="qr-controls">
+            <h3>Customer Menu QR Code</h3>
+            <p class="pane-note">This QR points to your <strong>Customer Menu App</strong> (not Admin) so customers scan to order &amp; install.</p>
+            <div class="form-field" style="margin-top:1rem">
+              <label for="qr-url-input">Customer App Link</label>
+              <input type="url" id="qr-url-input" />
+            </div>
+            <div class="qr-btn-row">
+              <button type="button" class="btn btn-primary btn-sm" id="qr-generate-btn">Update QR</button>
+              <button type="button" class="btn btn-outline-dark btn-sm" id="qr-download-btn">Download Poster PNG</button>
+              <button type="button" class="btn btn-outline-dark btn-sm" id="qr-print-btn">Print Poster</button>
+            </div>
+            <div class="go-live-card">
+              <h4>Your Two App Links</h4>
+              <ol>
+                <li><strong>Customer App:</strong> <span id="share-customer-url"></span></li>
+                <li><strong>Admin Orders App (Private):</strong> <span id="share-admin-url"></span></li>
+              </ol>
+            </div>
+          </div>
+          <div class="qr-poster-wrap">
+            <div class="qr-poster" id="qr-poster">
+              <img src="assets/icon-192.png" alt="MH Tikka" class="qr-logo" />
+              <h4 id="qr-poster-title">MH Tikka Point &amp; Restaurant</h4>
+              <p class="qr-poster-sub">Scan to Order &bull; Install App &bull; Track Order</p>
+              <div class="qr-box" id="qr-canvas-box"></div>
+              <p class="qr-poster-url" id="qr-poster-url"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 6: Settings & Live Sync -->
+      <section class="admin-pane" id="pane-settings">
+        <form id="admin-settings-form" class="settings-form">
+          <h3>Restaurant Details &amp; Hero Banner</h3>
+          <div class="form-row">
+            <div class="form-field"><label for="set-name">Restaurant Name</label><input type="text" id="set-name" required /></div>
+            <div class="form-field"><label for="set-city">City</label><input type="text" id="set-city" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><label for="set-eyebrow">Hero Top Tagline</label><input type="text" id="set-eyebrow" required /></div>
+            <div class="form-field">
+              <label>Hero Banner Photo</label>
+              <div class="photo-input-row">
+                <label class="btn btn-outline-dark btn-sm upload-btn">
+                  Upload New Hero Banner
+                  <input type="file" id="set-hero-upload" accept="image/*" hidden />
+                </label>
+                <button type="button" class="btn-tiny" id="reset-hero-btn">Reset Default</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-field"><label for="set-subtitle">Hero Description</label><input type="text" id="set-subtitle" required /></div>
+          <div class="form-field"><label for="set-address">Full Address</label><input type="text" id="set-address" required /></div>
+          <div class="form-row">
+            <div class="form-field"><label for="set-whatsapp">WhatsApp Number (92XXXXXXXXXX)</label><input type="text" id="set-whatsapp" required /></div>
+            <div class="form-field"><label for="set-phone">Display Phone</label><input type="text" id="set-phone" required /></div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-field"><label for="set-hours-weekday">Mon–Thu Hours</label><input type="text" id="set-hours-weekday" required /></div>
+            <div class="form-field"><label for="set-hours-friday">Friday Hours</label><input type="text" id="set-hours-friday" required /></div>
+            <div class="form-field"><label for="set-hours-weekend">Sat–Sun Hours</label><input type="text" id="set-hours-weekend" required /></div>
+          </div>
+
+          <h3 style="margin-top:1.25rem">Delivery Rules &amp; Admin PIN</h3>
+          <div class="form-row-4">
+            <div class="form-field"><label for="set-min-order">Min. Delivery Order (PKR)</label><input type="number" id="set-min-order" min="0" required /></div>
+            <div class="form-field"><label for="set-delivery-fee">Delivery Fee (PKR)</label><input type="number" id="set-delivery-fee" min="0" required /></div>
+            <div class="form-field"><label for="set-free-threshold">Free Delivery Above (PKR)</label><input type="number" id="set-free-threshold" min="0" required /></div>
+            <div class="form-field"><label for="set-pin">Admin PIN</label><input type="text" id="set-pin" minlength="4" maxlength="12" required /></div>
+          </div>
+
+          <div class="settings-actions">
+            <button type="submit" class="btn btn-primary">Save All Settings</button>
+            <button type="button" class="btn btn-outline-dark" id="export-data-btn">Download Backup (JSON)</button>
+            <label class="btn btn-outline-dark upload-btn">
+              Restore Backup (JSON)
+              <input type="file" id="import-data-input" accept="application/json" hidden />
+            </label>
+          </div>
+          <p class="settings-saved" id="settings-saved" hidden>All settings saved!</p>
+        </form>
+
+        <div class="settings-form" style="margin-top:1rem">
+          <h3>Live Cloud Sync (Real-Time Across All Phones)</h3>
+          <p class="pane-note" style="margin-bottom:0.85rem">Paste your free Google Firebase Web Config JSON (Firestore enabled) so every customer order rings live on your mobile Admin app immediately.</p>
+          <div class="form-field">
+            <label for="firebase-config-input">Firebase Config JSON</label>
+            <textarea id="firebase-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="connect-firebase-btn">Connect Live Sync</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" id="disconnect-firebase-btn">Disconnect</button>
+          </div>
+          <p class="pane-note" id="firebase-sync-msg" style="margin-top:0.6rem"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Install Guide Modal -->
+  <div class="modal-backdrop" id="install-modal" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>Install MH Orders App</h2>
+        <button type="button" class="icon-close" id="close-install-modal">&times;</button>
+      </div>
+      <div class="install-steps">
+        <p><strong>Android (Chrome):</strong> Tap menu (<strong>⋮</strong>) &rarr; <strong>Install app</strong> / <strong>Add to Home screen</strong>.</p>
+        <p><strong>iPhone (Safari):</strong> Tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong>.</p>
+        <p class="install-note">This installs <strong>MH Orders</strong> directly with its own bell icon — opening straight to your PIN login &amp; order console!</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="close-install-ok">Got It</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="vendor/qrcode.min.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

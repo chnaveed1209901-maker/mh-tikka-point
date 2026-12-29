@@ -2614,3 +2614,331 @@ a {
     display: none;
   }
 }
+
+/* === v3: Dedicated MH Orders Admin App + Accept/Reject + Ringing Alert + Flexible Options === */
+.admin-app-body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg-page);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-app-login {
+  min-height: 100dvh;
+  background: linear-gradient(155deg, #16110d 0%, #2a1d14 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.admin-app-login-card {
+  width: min(410px, 100%);
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 2.1rem 1.85rem;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.admin-app-login-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  margin: 0 auto 0.9rem;
+  box-shadow: 0 8px 22px rgba(201, 78, 27, 0.25);
+}
+
+.admin-app-login-card h1 {
+  font-family: var(--font-display);
+  margin: 0 0 0.35rem;
+  font-size: 1.6rem;
+}
+
+.admin-app-login-card p {
+  margin: 0 0 1.25rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.admin-app-login-card input {
+  width: 100%;
+  text-align: center;
+  font-size: 1.45rem;
+  letter-spacing: 0.32em;
+  padding: 0.78rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.9rem;
+  outline: none;
+}
+
+.admin-app-login-card input:focus {
+  border-color: var(--ember);
+}
+
+.admin-app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg-charcoal);
+  color: #fff;
+  padding: 0.85rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.admin-app-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.admin-app-brand img {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
+.admin-app-brand h2 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.admin-app-brand span {
+  font-size: 0.74rem;
+  color: var(--text-light-muted);
+}
+
+.admin-app-nav {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  padding: 0 0.75rem;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  position: sticky;
+  top: 66px;
+  z-index: 25;
+}
+
+.admin-app-main {
+  width: min(1140px, 100%);
+  margin-inline: auto;
+  padding: 1.25rem 1rem 3rem;
+  flex: 1;
+}
+
+/* Ringing incoming order alert banner */
+.ring-banner {
+  background: #b83227;
+  color: #fff;
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.2rem;
+  margin-bottom: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  animation: ringPulse 1.4s ease-in-out infinite;
+  box-shadow: 0 10px 26px rgba(184, 50, 39, 0.3);
+}
+
+@keyframes ringPulse {
+  0%, 100% { transform: scale(1); background: #b83227; }
+  50% { transform: scale(1.008); background: #d43f33; }
+}
+
+.ring-banner strong {
+  font-size: 1rem;
+  display: block;
+}
+
+.ring-banner span {
+  font-size: 0.84rem;
+  opacity: 0.92;
+}
+
+/* Incoming order card with big Accept / Reject */
+.order-card-new {
+  border: 2px solid #d43f33;
+  box-shadow: 0 8px 24px rgba(184, 50, 39, 0.14);
+}
+
+.accept-reject-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  width: 100%;
+  margin-top: 0.65rem;
+}
+
+.btn-accept {
+  background: var(--wa-green);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.78rem 1rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.btn-accept:hover {
+  background: var(--wa-green-dark);
+}
+
+.btn-reject {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1.5px solid #e7a6a1;
+  border-radius: var(--radius-sm);
+  padding: 0.78rem 1rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.btn-reject:hover {
+  background: #f9d4d1;
+}
+
+/* Photo Preview + Options Builder in Dish Editor */
+.dish-photo-preview-box {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.dish-photo-preview-box img {
+  width: 108px;
+  height: 82px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #2b211a;
+}
+
+.photo-preview-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+  min-width: 180px;
+}
+
+.options-builder {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.options-builder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+
+.options-builder-head strong {
+  font-size: 0.88rem;
+}
+
+.options-rows {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.opt-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.opt-row input {
+  padding: 0.52rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.opt-remove-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #f0c2be;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-radius: var(--radius-sm);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.unit-presets {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+
+.preset-pill {
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.preset-pill:hover {
+  border-color: var(--ember);
+  color: var(--ember-dark);
+}
+
+.open-admin-app-banner {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .accept-reject-row {
+    grid-template-columns: 1fr;
+  }
+
+  .opt-row {
+    grid-template-columns: 1fr 0.8fr auto;
+  }
+}

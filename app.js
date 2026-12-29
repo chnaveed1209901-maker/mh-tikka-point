@@ -600,10 +600,33 @@
   }
 
   // Domain helpers
+  function getDishOptions(dish) {
+    if (Array.isArray(dish.options) && dish.options.length > 0) {
+      return dish.options
+        .filter((o) => o && o.label && Number(o.price) > 0)
+        .map((o) => ({ label: String(o.label), price: Number(o.price) }));
+    }
+    if (dish.fullPrice) {
+      if (dish.category === 'Karahi & Handi') {
+        return [
+          { label: 'Half Kg (500g)', price: Number(dish.price) },
+          { label: '1 Kg (Full)', price: Number(dish.fullPrice) },
+        ];
+      }
+      return [
+        { label: 'Half Plate', price: Number(dish.price) },
+        { label: 'Full Plate', price: Number(dish.fullPrice) },
+      ];
+    }
+    if (dish.unitLabel) {
+      return [{ label: String(dish.unitLabel), price: Number(dish.price) }];
+    }
+    return [];
+  }
+
   function getVariantLabels(dish) {
-    if (!dish.fullPrice) return null;
-    if (dish.category === 'Karahi & Handi') return { base: 'Half', full: 'Full' };
-    return { base: 'Half Plate', full: 'Full Plate' };
+    const opts = getDishOptions(dish);
+    return opts.length > 1 ? opts : null;
   }
 
   function getCartQtyForDish(dishId) {
@@ -803,7 +826,14 @@
         const spiceClass =
           dish.spice === 'Spicy' ? 'spice-spicy' : dish.spice === 'Mild' ? 'spice-mild' : 'spice-medium';
         const qty = getCartQtyForDish(dish.id);
-        const variants = getVariantLabels(dish);
+        const opts = getDishOptions(dish);
+        const hasMultiple = opts.length > 1;
+        const basePrice = opts.length ? opts[0].price : Number(dish.price);
+        const hintText = hasMultiple
+          ? opts.map((o) => o.label).join(' / ')
+          : opts.length === 1
+            ? opts[0].label
+            : '';
         return `
         <article class="dish-card ${dish.available ? '' : 'sold-out'}">
           <div class="dish-media" data-open-dish="${esc(dish.id)}">
@@ -819,20 +849,20 @@
             <p class="dish-desc">${esc(dish.desc)}</p>
             <div class="dish-footer">
               <div class="dish-price-wrap">
-                <span class="dish-price">${formatPKR(dish.price)}</span>
-                ${variants ? `<span class="dish-variant-hint">${variants.base} / ${variants.full} ${formatPKR(dish.fullPrice)}</span>` : ''}
+                <span class="dish-price">${hasMultiple ? 'From ' : ''}${formatPKR(basePrice)}</span>
+                ${hintText ? `<span class="dish-variant-hint">${esc(hintText)}</span>` : ''}
               </div>
               ${
                 !dish.available
                   ? `<span style="font-size:0.8rem;font-weight:700;color:var(--danger)">Unavailable</span>`
-                  : qty > 0 && !variants
+                  : qty > 0 && !hasMultiple
                     ? `<div class="qty-control">
                         <button type="button" data-dec-dish="${esc(dish.id)}" aria-label="Decrease">&minus;</button>
                         <span>${qty}</span>
                         <button type="button" data-quick-add="${esc(dish.id)}" aria-label="Increase">+</button>
                        </div>`
-                    : `<button type="button" class="btn btn-primary btn-sm" ${variants ? `data-open-dish="${esc(dish.id)}"` : `data-quick-add="${esc(dish.id)}"`}>
-                        ${variants ? 'Select Size' : '+ Add'}
+                    : `<button type="button" class="btn btn-primary btn-sm" ${hasMultiple ? `data-open-dish="${esc(dish.id)}"` : `data-quick-add="${esc(dish.id)}"`}>
+                        ${hasMultiple ? 'Choose Option' : '+ Add'}
                        </button>`
               }
             </div>
@@ -944,16 +974,18 @@
   function addToCart(dishId, variantChoice, qty, note) {
     const dish = menu.find((d) => d.id === dishId);
     if (!dish || !dish.available) return;
-    const labels = getVariantLabels(dish);
+    const opts = getDishOptions(dish);
     let variantLabel = '';
     let unitPrice = Number(dish.price);
-    if (labels) {
-      if (variantChoice === 'full' && dish.fullPrice) {
-        variantLabel = labels.full;
-        unitPrice = Number(dish.fullPrice);
-      } else {
-        variantLabel = labels.base;
+    if (opts.length > 0) {
+      let chosen = opts[0];
+      if (typeof variantChoice === 'number' && opts[variantChoice]) {
+        chosen = opts[variantChoice];
+      } else if (variantChoice === 'full' && opts[1]) {
+        chosen = opts[1];
       }
+      variantLabel = chosen.label;
+      unitPrice = Number(chosen.price);
     }
     const key = `${dish.id}__${variantLabel}__${(note || '').trim()}`;
     const existing = cart.find((it) => it.key === key);
@@ -1103,7 +1135,7 @@
     const dish = menu.find((d) => d.id === dishId);
     if (!dish) return;
     selectedDish = dish;
-    selectedVariant = 'base';
+    selectedVariant = 0;
     selectedDishQty = 1;
 
     document.getElementById('dish-modal-img').src = dish.image;
@@ -1115,14 +1147,17 @@
     document.getElementById('dish-qty-val').textContent = '1';
 
     const variantsWrap = document.getElementById('dish-variants');
-    const labels = getVariantLabels(dish);
-    if (labels) {
-      variantsWrap.innerHTML = `
-        <button type="button" class="variant-btn active" data-v="base">${labels.base} — ${formatPKR(dish.price)}</button>
-        <button type="button" class="variant-btn" data-v="full">${labels.full} — ${formatPKR(dish.fullPrice)}</button>`;
+    const opts = getDishOptions(dish);
+    if (opts.length > 0) {
+      variantsWrap.innerHTML = opts
+        .map(
+          (o, idx) =>
+            `<button type="button" class="variant-btn ${idx === 0 ? 'active' : ''}" data-v="${idx}">${esc(o.label)} — ${formatPKR(o.price)}</button>`
+        )
+        .join('');
       variantsWrap.querySelectorAll('.variant-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          selectedVariant = btn.dataset.v;
+          selectedVariant = Number(btn.dataset.v);
           variantsWrap.querySelectorAll('.variant-btn').forEach((x) => x.classList.remove('active'));
           btn.classList.add('active');
           updateDishModalPrice();
@@ -1139,10 +1174,9 @@
 
   function updateDishModalPrice() {
     if (!selectedDish) return;
-    const unit =
-      selectedVariant === 'full' && selectedDish.fullPrice
-        ? Number(selectedDish.fullPrice)
-        : Number(selectedDish.price);
+    const opts = getDishOptions(selectedDish);
+    const chosen = opts[selectedVariant] || opts[0];
+    const unit = chosen ? Number(chosen.price) : Number(selectedDish.price);
     document.getElementById('dish-modal-price').textContent = formatPKR(unit * selectedDishQty);
   }
 
@@ -1752,12 +1786,12 @@
   }
 
   function initAdminEvents() {
-    document.getElementById('open-admin-btn').addEventListener('click', openAdminModal);
+    document.getElementById('open-admin-btn').addEventListener('click', () => { window.location.href = 'admin.html'; });
     document.getElementById('mobile-admin-btn').addEventListener('click', () => {
       document.getElementById('mobile-nav').hidden = true;
-      openAdminModal();
+      window.location.href = 'admin.html';
     });
-    document.getElementById('footer-admin-btn').addEventListener('click', openAdminModal);
+    document.getElementById('footer-admin-btn').addEventListener('click', () => { window.location.href = 'admin.html'; });
     document.getElementById('close-admin-btn').addEventListener('click', () => {
       document.getElementById('admin-modal').hidden = true;
     });
