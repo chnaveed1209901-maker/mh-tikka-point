@@ -7,7 +7,6 @@
     menu: 'mh_tikka_menu_v2',
     orders: 'mh_tikka_orders_v2',
     reservations: 'mh_tikka_reservations_v2',
-    reviews: 'mh_tikka_reviews_v2',
     customers: 'mh_tikka_customers_v2',
     firebaseConfig: 'mh_tikka_firebase_cfg_v2',
     soundOn: 'mh_tikka_sound_on',
@@ -32,6 +31,8 @@
     deliveryFee: 150,
     freeDeliveryThreshold: 2500,
     pin: '1234',
+    managerPin: '2222',
+    chefPin: '3333',
   };
 
   const DEFAULT_MENU = [
@@ -57,6 +58,7 @@
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const normalizePhone = (n) => String(n || '').replace(/\D/g, '').slice(-10);
   const cleanWa = (n) => { const d = String(n || '').replace(/\D/g, ''); return d.startsWith('0') && d.length === 11 ? '92' + d.slice(1) : d; };
+  const cleanTel = (n) => String(n || '').replace(/[^\d+]/g, '');
 
   let settings = { ...DEFAULT_SETTINGS, ...loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS) };
   let categories = loadJSON(STORAGE_KEYS.categories, DEFAULT_CATEGORIES);
@@ -65,8 +67,10 @@
   let reservations = loadJSON(STORAGE_KEYS.reservations, []);
   let registeredCustomers = loadJSON(STORAGE_KEYS.customers, []);
 
-  let unlocked = false;
-  let orderFilter = 'ALL';
+  let activeRole = null; // 'owner' | 'manager' | 'chef'
+  let activePipe = 'New'; // 'New' | 'Preparing' | 'Dispatched' | 'Completed' | 'Cancelled' | 'ALL'
+  let dateRange = 'all'; // 'today' | 'yesterday' | 'week' | 'month' | 'all' | 'custom'
+  let customDate = '';
   let soundOn = loadJSON(STORAGE_KEYS.soundOn, true);
   let bellTimer = null;
   let bellSilenced = false;
@@ -115,19 +119,16 @@
   function updateBellLoop() {
     const newOrders = orders.filter((o) => o.status === 'New');
     const banner = document.getElementById('ring-banner');
-    if (unlocked && newOrders.length > 0 && !bellSilenced) {
+    if (activeRole && newOrders.length > 0 && !bellSilenced) {
       banner.hidden = false;
-      document.getElementById('ring-banner-title').textContent = `${newOrders.length} New Incoming ${newOrders.length === 1 ? 'Order' : 'Orders'} Ringing!`;
+      document.getElementById('ring-banner-title').textContent = `${newOrders.length} Pending ${newOrders.length === 1 ? 'Order' : 'Orders'} Ringing!`;
       if (!bellTimer) {
         playRingChime();
         bellTimer = setInterval(playRingChime, 4500);
       }
     } else {
       banner.hidden = true;
-      if (bellTimer) {
-        clearInterval(bellTimer);
-        bellTimer = null;
-      }
+      if (bellTimer) { clearInterval(bellTimer); bellTimer = null; }
       if (newOrders.length === 0) bellSilenced = false;
     }
   }
@@ -157,6 +158,37 @@
         : [{ label: 'Half Plate', price: Number(d.price) }, { label: 'Full Plate', price: Number(d.fullPrice) }];
     }
     return [{ label: d.unitLabel || '1 pc', price: Number(d.price) }];
+  }
+
+  // Date helpers for Today / Yesterday / Week / Month / Pick Date
+  function getOrderTimestamp(o) {
+    if (o.timestamp && Number.isFinite(Number(o.timestamp))) return Number(o.timestamp);
+    const parsed = Date.parse(o.createdAt || '');
+    return Number.isFinite(parsed) ? parsed : Date.now();
+  }
+
+  function startOfDay(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  }
+
+  function filterByDateRange(list) {
+    if (activeRole === 'chef' || dateRange === 'all') return list;
+    const now = new Date();
+    const todayStart = startOfDay(now);
+    const dayMs = 86400000;
+    return list.filter((o) => {
+      const ts = getOrderTimestamp(o);
+      if (dateRange === 'today') return ts >= todayStart;
+      if (dateRange === 'yesterday') return ts >= todayStart - dayMs && ts < todayStart;
+      if (dateRange === 'week') return ts >= todayStart - 6 * dayMs;
+      if (dateRange === 'month') return ts >= todayStart - 29 * dayMs;
+      if (dateRange === 'custom' && customDate) {
+        const [y, m, d] = customDate.split('-').map(Number);
+        const cs = new Date(y, m - 1, d).getTime();
+        return ts >= cs && ts < cs + dayMs;
+      }
+      return true;
+    });
   }
 
   // Cloud helpers
@@ -192,15 +224,15 @@
       if (msg) msg.textContent = `Connected to Firebase: ${cfg.projectId}`;
 
       fbUnsubs.push(fbDb.collection('app_config').doc('settings').onSnapshot((doc) => {
-        if (doc.exists) { applyingRemote = true; settings = { ...DEFAULT_SETTINGS, ...doc.data() }; saveJSON(STORAGE_KEYS.settings, settings); applyBrand(); if (unlocked) populateSettings(); applyingRemote = false; }
+        if (doc.exists) { applyingRemote = true; settings = { ...DEFAULT_SETTINGS, ...doc.data() }; saveJSON(STORAGE_KEYS.settings, settings); applyBrand(); if (activeRole === 'owner') populateSettings(); applyingRemote = false; }
         else syncDoc('app_config', 'settings', settings);
       }));
       fbUnsubs.push(fbDb.collection('app_config').doc('categories').onSnapshot((doc) => {
-        if (doc.exists && Array.isArray(doc.data().list)) { applyingRemote = true; categories = doc.data().list; saveJSON(STORAGE_KEYS.categories, categories); renderCategories(); applyingRemote = false; }
+        if (doc.exists && Array.isArray(doc.data().list)) { applyingRemote = true; categories = doc.data().list; saveJSON(STORAGE_KEYS.categories, categories); if (activeRole === 'owner') renderCategories(); applyingRemote = false; }
         else syncDoc('app_config', 'categories', { list: categories });
       }));
       fbUnsubs.push(fbDb.collection('app_config').doc('menu').onSnapshot((doc) => {
-        if (doc.exists && Array.isArray(doc.data().items)) { applyingRemote = true; menu = doc.data().items; saveJSON(STORAGE_KEYS.menu, menu); renderMenu(); applyingRemote = false; }
+        if (doc.exists && Array.isArray(doc.data().items)) { applyingRemote = true; menu = doc.data().items; saveJSON(STORAGE_KEYS.menu, menu); if (activeRole === 'owner') renderMenu(); applyingRemote = false; }
         else syncDoc('app_config', 'menu', { items: menu });
       }));
       let seeded = false;
@@ -208,7 +240,7 @@
         applyingRemote = true;
         const prev = new Set(orders.map((o) => o.id));
         const list = []; snap.forEach((d) => list.push(d.data()));
-        list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        list.sort((a, b) => getOrderTimestamp(b) - getOrderTimestamp(a));
         const gotNew = seeded && list.some((o) => !prev.has(o.id) && o.status === 'New');
         orders = list; saveJSON(STORAGE_KEYS.orders, orders);
         if (gotNew) bellSilenced = false;
@@ -245,10 +277,43 @@
   }
 
   function applyBrand() {
-    document.getElementById('login-restaurant-name').textContent = `${settings.name} — Order Receiving App`;
+    document.getElementById('login-restaurant-name').textContent = `${settings.name} — Staff Login`;
     document.getElementById('top-brand-name').textContent = 'MH Orders';
     document.getElementById('top-brand-sub').textContent = `${settings.name} • ${settings.city}`;
     document.getElementById('qr-poster-title').textContent = settings.name;
+  }
+
+  function applyRolePermissions(role) {
+    const badge = document.getElementById('active-role-badge');
+    badge.className = 'role-badge';
+    if (role === 'owner') { badge.textContent = 'Owner'; }
+    if (role === 'manager') { badge.textContent = 'Manager'; badge.classList.add('role-badge-manager'); }
+    if (role === 'chef') { badge.textContent = 'Chef'; badge.classList.add('role-badge-chef'); }
+
+    document.querySelectorAll('[data-roles]').forEach((el) => {
+      const allowed = el.dataset.roles.split(',').map((r) => r.trim());
+      el.hidden = !allowed.includes(role);
+    });
+
+    // Chef sees Kitchen view only (no revenue, no Delivered/Rejected pipeline)
+    const isChef = role === 'chef';
+    document.getElementById('chef-mode-banner').hidden = !isChef;
+    document.getElementById('date-filter-bar').hidden = isChef;
+    document.getElementById('admin-kpis').hidden = isChef;
+    document.getElementById('test-ring-btn').hidden = isChef;
+
+    document.querySelectorAll('[data-pipe]').forEach((btn) => {
+      const p = btn.dataset.pipe;
+      if (isChef) btn.hidden = !(p === 'New' || p === 'Preparing');
+      else btn.hidden = false;
+    });
+
+    // Always land on Orders tab
+    document.querySelectorAll('.admin-tab').forEach((t) => t.classList.remove('active'));
+    document.querySelectorAll('.admin-pane').forEach((p) => p.classList.remove('active'));
+    document.querySelector('[data-tab="orders"]').classList.add('active');
+    document.getElementById('pane-orders').classList.add('active');
+    activePipe = 'New';
   }
 
   function updateBadges() {
@@ -258,73 +323,110 @@
 
   function buildStatusWaMsg(o, reason) {
     if (o.status === 'Preparing') return `Assalam-o-Alaikum ${o.customerName}! Your order ${o.id} at ${settings.name} has been ACCEPTED and is now being prepared. Total: ${formatPKR(o.total)}.`;
-    if (o.status === 'Dispatched') return `Assalam-o-Alaikum ${o.customerName}! Your order ${o.id} from ${settings.name} has been DISPATCHED and is on its way! Total: ${formatPKR(o.total)}.`;
+    if (o.status === 'Dispatched') return `Assalam-o-Alaikum ${o.customerName}! Your order ${o.id} from ${settings.name} is ON THE WAY! Total: ${formatPKR(o.total)}.`;
     if (o.status === 'Completed') return `Assalam-o-Alaikum ${o.customerName}! Thank you for ordering from ${settings.name}. Your order ${o.id} (${formatPKR(o.total)}) is delivered.`;
-    if (o.status === 'Cancelled') return `Assalam-o-Alaikum ${o.customerName}, sorry we could not accept your order ${o.id} at ${settings.name}.${reason ? ` Reason: ${reason}.` : ''} Please contact us at ${settings.phone}.`;
+    if (o.status === 'Cancelled') return `Assalam-o-Alaikum ${o.customerName}, sorry we could not accept your order ${o.id} at ${settings.name}.${reason ? ` Reason: ${reason}.` : ''} Please call us at ${settings.phone}.`;
     return `Assalam-o-Alaikum ${o.customerName}, update on your order ${o.id}: ${o.status}.`;
   }
 
   function renderOrders() {
-    const valid = orders.filter((o) => o.status !== 'Cancelled');
-    const revenue = valid.reduce((s, o) => s + Number(o.total || 0), 0);
-    const waiting = orders.filter((o) => o.status === 'New').length;
-    const dispatched = orders.filter((o) => o.status === 'Dispatched').length;
+    const ranged = filterByDateRange(orders);
+    const counts = {
+      New: ranged.filter((o) => o.status === 'New').length,
+      Preparing: ranged.filter((o) => o.status === 'Preparing').length,
+      Dispatched: ranged.filter((o) => o.status === 'Dispatched').length,
+      Completed: ranged.filter((o) => o.status === 'Completed').length,
+      Cancelled: ranged.filter((o) => o.status === 'Cancelled').length,
+      ALL: ranged.length,
+    };
+    document.getElementById('cnt-new').textContent = counts.New;
+    document.getElementById('cnt-prep').textContent = counts.Preparing;
+    document.getElementById('cnt-way').textContent = counts.Dispatched;
+    document.getElementById('cnt-done').textContent = counts.Completed;
+    document.getElementById('cnt-rej').textContent = counts.Cancelled;
+    document.getElementById('cnt-all').textContent = counts.ALL;
 
+    document.querySelectorAll('.pipe-btn').forEach((b) => b.classList.toggle('active', b.dataset.pipe === activePipe));
+
+    const sectionTitles = {
+      New: 'Pending Orders (Waiting for Accept / Reject)',
+      Preparing: 'Preparing in Kitchen',
+      Dispatched: 'On the Way (Out for Delivery)',
+      Completed: 'Delivered / Completed Orders',
+      Cancelled: 'Rejected / Cancelled Orders',
+      ALL: 'All Orders in Selected Period',
+    };
+    document.getElementById('orders-section-heading').textContent = sectionTitles[activePipe] || 'Orders';
+
+    const revenue = ranged.filter((o) => o.status !== 'Cancelled').reduce((s, o) => s + Number(o.total || 0), 0);
     document.getElementById('admin-kpis').innerHTML = `
-      <div class="kpi-card"><div class="kpi-label">New (Ringing)</div><div class="kpi-val" style="color:${waiting ? 'var(--danger)' : 'inherit'}">${waiting}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-val">${orders.length}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Dispatched</div><div class="kpi-val">${dispatched}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Revenue</div><div class="kpi-val">${formatPKR(revenue)}</div></div>`;
+      <div class="kpi-card"><div class="kpi-label">Pending</div><div class="kpi-val" style="color:${counts.New ? 'var(--danger)' : 'inherit'}">${counts.New}</div></div>
+      <div class="kpi-card"><div class="kpi-label">On the Way</div><div class="kpi-val">${counts.Dispatched}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Delivered</div><div class="kpi-val" style="color:var(--wa-green-dark)">${counts.Completed}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Sales (PKR)</div><div class="kpi-val">${formatPKR(revenue)}</div></div>`;
 
-    const shown = orderFilter === 'ALL' ? orders : orders.filter((o) => o.status === orderFilter);
+    const shown = activePipe === 'ALL' ? ranged : ranged.filter((o) => o.status === activePipe);
     const list = document.getElementById('admin-orders-list');
     if (!shown.length) {
-      list.innerHTML = `<div class="admin-record" style="text-align:center;color:var(--text-muted)">No orders here yet. Tap <strong>+ Test Order Ring</strong> above to test the live bell, Accept &amp; Reject!</div>`;
+      list.innerHTML = `<div class="admin-record" style="text-align:center;color:var(--text-muted)">No orders in this section for the selected date range.</div>`;
       return;
     }
 
+    const isChef = activeRole === 'chef';
     list.innerHTML = shown.map((o) => {
       const isNew = o.status === 'New';
       const waLink = `https://wa.me/${cleanWa(o.phone)}?text=${encodeURIComponent(buildStatusWaMsg(o, o.rejectReason))}`;
+      const statusLabel = isNew ? '🔔 PENDING' : o.status === 'Dispatched' ? 'ON THE WAY' : o.status === 'Completed' ? 'DELIVERED' : o.status === 'Cancelled' ? 'REJECTED' : o.status;
       return `
       <div class="admin-record ${isNew ? 'order-card-new' : ''}">
         <div class="record-top">
           <div>
-            <div class="record-id">${esc(o.id)} &mdash; ${esc(o.customerName)} (${esc(o.type.toUpperCase())})</div>
+            <div class="record-id">${esc(o.id)} &mdash; ${isChef ? esc(o.type.toUpperCase()) : `${esc(o.customerName)} (${esc(o.type.toUpperCase())})`}</div>
             <div class="record-sub">
-              <strong>Phone:</strong> ${esc(o.phone)} &bull; <strong>Time:</strong> ${esc(o.createdAt)}
-              ${o.address ? `<br/><strong>Deliver To:</strong> ${esc(o.address)}` : ''}
+              <strong>Time:</strong> ${esc(o.createdAt)}
+              ${!isChef ? `<br/><strong>Phone / WhatsApp:</strong> ${esc(o.phone)}` : ''}
+              ${!isChef && o.address ? `<br/><strong>Location:</strong> ${esc(o.address)}` : ''}
               ${o.table ? `<br/><strong>Table:</strong> ${esc(o.table)}` : ''}
             </div>
+            ${!isChef ? `
+              <div class="order-contact-actions">
+                <a href="tel:${esc(cleanTel(o.phone))}" class="btn btn-call btn-sm">Call Customer</a>
+                <a href="${esc(waLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">WhatsApp</a>
+                ${o.locationUrl ? `<a href="${esc(o.locationUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-map btn-sm">Open GPS Map</a>` : ''}
+              </div>
+            ` : ''}
           </div>
-          <span class="status-badge status-${o.status.toLowerCase()}">${isNew ? '🔔 NEW ORDER' : esc(o.status)}</span>
+          <span class="status-badge status-${o.status.toLowerCase()}">${statusLabel}</span>
         </div>
 
         <div class="record-items">
-          ${o.items.map((it) => `${it.qty}x ${esc(it.name)}${it.variant ? ` <strong>(${esc(it.variant)})</strong>` : ''} — ${formatPKR(it.unitPrice * it.qty)}${it.note ? ` <em>[${esc(it.note)}]</em>` : ''}`).join('<br/>')}
-          <div style="margin-top:0.5rem;padding-top:0.4rem;border-top:1px dashed var(--border-strong)">
-            Subtotal: ${formatPKR(o.subtotal)} &bull; Delivery: ${o.deliveryFee > 0 ? formatPKR(o.deliveryFee) : 'FREE'} &bull; <strong>TOTAL: ${formatPKR(o.total)}</strong> (${esc(o.payment)})
-          </div>
-          ${o.notes ? `<div style="margin-top:0.3rem;color:var(--ember-dark)"><strong>Note:</strong> ${esc(o.notes)}</div>` : ''}
+          ${o.items.map((it) => `${it.qty}x ${esc(it.name)}${it.variant ? ` <strong>(${esc(it.variant)})</strong>` : ''}${!isChef ? ` — ${formatPKR(it.unitPrice * it.qty)}` : ''}${it.note ? ` <em>[${esc(it.note)}]</em>` : ''}`).join('<br/>')}
+          ${!isChef ? `<div style="margin-top:0.5rem;padding-top:0.4rem;border-top:1px dashed var(--border-strong)">Subtotal: ${formatPKR(o.subtotal)} &bull; Delivery: ${o.deliveryFee > 0 ? formatPKR(o.deliveryFee) : 'FREE'} &bull; <strong>TOTAL: ${formatPKR(o.total)}</strong> (${esc(o.payment)})</div>` : ''}
+          ${o.notes ? `<div style="margin-top:0.3rem;color:var(--ember-dark)"><strong>Kitchen Note:</strong> ${esc(o.notes)}</div>` : ''}
           ${o.rejectReason ? `<div style="margin-top:0.3rem;color:var(--danger)"><strong>Rejected Reason:</strong> ${esc(o.rejectReason)}</div>` : ''}
         </div>
 
         ${isNew ? `
           <div class="accept-reject-row">
             <button type="button" class="btn-accept" data-accept="${esc(o.id)}">✓ Accept Order</button>
-            <button type="button" class="btn-reject" data-reject="${esc(o.id)}">✕ Reject Order</button>
+            ${!isChef ? `<button type="button" class="btn-reject" data-reject="${esc(o.id)}">✕ Reject Order</button>` : `<button type="button" class="btn btn-outline-dark btn-sm" data-set-status="${esc(o.id)}" data-val="Dispatched">Ready / Send</button>`}
           </div>
         ` : `
           <div class="record-bottom">
             <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
-              ${o.status === 'Preparing' ? `<button type="button" class="btn btn-primary btn-sm" data-set-status="${esc(o.id)}" data-val="Dispatched">Dispatch Order</button>` : ''}
-              ${o.status === 'Dispatched' ? `<button type="button" class="btn btn-accept btn-sm" style="padding:0.48rem 0.95rem;border-radius:999px;font-size:0.84rem" data-set-status="${esc(o.id)}" data-val="Completed">Mark Delivered</button>` : ''}
-              <a href="${esc(waLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">WhatsApp Customer</a>
-              <button type="button" class="btn btn-outline-dark btn-sm" data-print-order="${esc(o.id)}">Print Bill</button>
+              ${o.status === 'Preparing' ? `<button type="button" class="btn btn-primary btn-sm" data-set-status="${esc(o.id)}" data-val="Dispatched">Mark On the Way</button>` : ''}
+              ${!isChef && o.status === 'Dispatched' ? `<button type="button" class="btn btn-accept btn-sm" style="padding:0.48rem 0.95rem;border-radius:999px;font-size:0.84rem" data-set-status="${esc(o.id)}" data-val="Completed">Mark Delivered</button>` : ''}
+              ${!isChef ? `<button type="button" class="btn btn-outline-dark btn-sm" data-print-order="${esc(o.id)}">Print Bill</button>` : ''}
             </div>
-            <select class="record-status-select" data-select-status="${esc(o.id)}">
-              ${['New', 'Preparing', 'Dispatched', 'Completed', 'Cancelled'].map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-            </select>
+            ${!isChef ? `
+              <select class="record-status-select" data-select-status="${esc(o.id)}">
+                <option value="New" ${o.status === 'New' ? 'selected' : ''}>Pending</option>
+                <option value="Preparing" ${o.status === 'Preparing' ? 'selected' : ''}>Preparing</option>
+                <option value="Dispatched" ${o.status === 'Dispatched' ? 'selected' : ''}>On the Way</option>
+                <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>Delivered</option>
+                <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>Rejected</option>
+              </select>
+            ` : ''}
           </div>
         `}
       </div>`;
@@ -334,7 +436,7 @@
       const o = orders.find((x) => x.id === b.dataset.accept);
       if (!o) return;
       o.status = 'Preparing'; saveOrder(o); updateBadges(); renderOrders(); updateBellLoop();
-      showToast(`Accepted ${o.id}!`);
+      showToast(`Accepted ${o.id} → moved to Preparing!`);
     }));
 
     list.querySelectorAll('[data-reject]').forEach((b) => b.addEventListener('click', () => {
@@ -343,14 +445,14 @@
       const reason = prompt('Optional reason for rejecting (e.g. Out of stock / Too far / Busy):', '') || '';
       o.status = 'Cancelled'; o.rejectReason = reason.trim();
       saveOrder(o); updateBadges(); renderOrders(); updateBellLoop();
-      showToast(`Rejected ${o.id}`);
+      showToast(`Rejected ${o.id} → moved to Rejected.`);
     }));
 
     list.querySelectorAll('[data-set-status]').forEach((b) => b.addEventListener('click', () => {
       const o = orders.find((x) => x.id === b.dataset.setStatus);
       if (!o) return;
       o.status = b.dataset.val; saveOrder(o); updateBadges(); renderOrders(); updateBellLoop();
-      showToast(`${o.id} → ${o.status}`);
+      showToast(`${o.id} moved to ${o.status === 'Dispatched' ? 'On the Way' : o.status === 'Completed' ? 'Delivered' : o.status}!`);
     }));
 
     list.querySelectorAll('[data-select-status]').forEach((s) => s.addEventListener('change', () => {
@@ -364,12 +466,12 @@
       if (!o) return;
       const w = window.open('', '_blank', 'width=380,height=580');
       if (!w) return;
-      w.document.write(`<pre style="font-family:monospace;font-size:13px;padding:16px">${esc(`${settings.name}\nOrder: ${o.id} (${o.type.toUpperCase()})\nTime: ${o.createdAt}\nCustomer: ${o.customerName}\nPhone: ${o.phone}\n${o.address ? `Address: ${o.address}\n` : ''}\n${o.items.map((i) => `${i.qty}x ${i.name} (${i.variant || 'std'}) = ${formatPKR(i.unitPrice * i.qty)}`).join('\n')}\n\nSubtotal: ${formatPKR(o.subtotal)}\nDelivery: ${formatPKR(o.deliveryFee)}\nTOTAL: ${formatPKR(o.total)}\nPayment: ${o.payment}`)}</pre><script>window.print();<\/script>`);
+      w.document.write(`<pre style="font-family:monospace;font-size:13px;padding:16px">${esc(`${settings.name}\nOrder: ${o.id} (${o.type.toUpperCase()})\nTime: ${o.createdAt}\nCustomer: ${o.customerName}\nPhone: ${o.phone}\n${o.address ? `Location: ${o.address}\n` : ''}\n${o.items.map((i) => `${i.qty}x ${i.name} (${i.variant || 'std'}) = ${formatPKR(i.unitPrice * i.qty)}`).join('\n')}\n\nSubtotal: ${formatPKR(o.subtotal)}\nDelivery: ${formatPKR(o.deliveryFee)}\nTOTAL: ${formatPKR(o.total)}\nPayment: ${o.payment}`)}</pre><script>window.print();<\/script>`);
       w.document.close();
     }));
   }
 
-  // Menu, Photos & Flexible Quantity/Weight/Count Editor
+  // Menu, Photos & Options (Owner ONLY)
   function renderCategories() {
     document.getElementById('admin-cat-chips').innerHTML = categories.map((c) => `
       <span class="cat-chip-item">${esc(c)} <button type="button" data-del-cat="${esc(c)}">&times;</button></span>`).join('');
@@ -416,13 +518,11 @@
             <p class="adc-desc">${esc(d.desc)}</p>
           </div>
         </div>
-        <div class="adc-opts">
-          ${opts.map((o) => `<span class="adc-opt-chip"><strong>${esc(o.label)}</strong>: ${formatPKR(o.price)}</span>`).join('')}
-        </div>
+        <div class="adc-opts">${opts.map((o) => `<span class="adc-opt-chip"><strong>${esc(o.label)}</strong>: ${formatPKR(o.price)}</span>`).join('')}</div>
         <div class="adc-actions">
           <button type="button" class="adc-btn-edit" data-edit="${esc(d.id)}">Edit Photo / Price / Qty</button>
           <button type="button" class="adc-btn-stock ${d.available ? '' : 'is-out'}" data-tog="${esc(d.id)}">${d.available ? 'In Stock' : 'Sold Out'}</button>
-          <button type="button" class="adc-btn-del" data-del="${esc(d.id)}" title="Delete">Delete</button>
+          <button type="button" class="adc-btn-del" data-del="${esc(d.id)}">Delete</button>
         </div>
       </article>`;
     }).join('');
@@ -510,7 +610,10 @@
         </div>
         ${r.notes ? `<div class="record-items">${esc(r.notes)}</div>` : ''}
         <div class="record-bottom">
-          <a href="https://wa.me/${cleanWa(r.phone)}?text=${encodeURIComponent(`Assalam-o-Alaikum ${r.name}, your table booking (${r.id}) for ${r.guests} guests on ${r.date} at ${r.time} is ${r.status}. — ${settings.name}`)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">WhatsApp</a>
+          <div style="display:flex;gap:0.45rem">
+            <a href="tel:${esc(cleanTel(r.phone))}" class="btn btn-call btn-sm">Call</a>
+            <a href="https://wa.me/${cleanWa(r.phone)}?text=${encodeURIComponent(`Assalam-o-Alaikum ${r.name}, your table booking (${r.id}) for ${r.guests} guests on ${r.date} at ${r.time} is ${r.status}. — ${settings.name}`)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">WhatsApp</a>
+          </div>
           <select class="record-status-select" data-rs="${esc(r.id)}">${['Pending', 'Confirmed', 'Seated', 'Cancelled'].map((s) => `<option ${r.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
         </div>
       </div>`).join('');
@@ -555,16 +658,24 @@
     document.getElementById('set-min-order').value = settings.minOrderDelivery;
     document.getElementById('set-delivery-fee').value = settings.deliveryFee;
     document.getElementById('set-free-threshold').value = settings.freeDeliveryThreshold;
-    document.getElementById('set-pin').value = settings.pin;
+    document.getElementById('set-pin').value = settings.pin || '1234';
+    document.getElementById('set-manager-pin').value = settings.managerPin || '2222';
+    document.getElementById('set-chef-pin').value = settings.chefPin || '3333';
     const saved = loadJSON(STORAGE_KEYS.firebaseConfig, null);
     if (saved) document.getElementById('firebase-config-input').value = JSON.stringify(saved, null, 2);
   }
 
-  function unlock() {
-    unlocked = true;
+  function unlockAs(role) {
+    activeRole = role;
     document.getElementById('admin-login-screen').hidden = true;
     document.getElementById('admin-app-shell').hidden = false;
-    applyBrand(); updateBadges(); renderOrders(); renderCategories(); renderMenu(); renderCustomers(); renderReservations(); populateSettings(); initQr(); updateBellLoop();
+    applyBrand();
+    applyRolePermissions(role);
+    updateBadges();
+    renderOrders();
+    if (role !== 'chef') { renderCustomers(); renderReservations(); }
+    if (role === 'owner') { renderCategories(); renderMenu(); populateSettings(); initQr(); }
+    updateBellLoop();
   }
 
   function init() {
@@ -573,17 +684,27 @@
 
     document.getElementById('app-pin-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (document.getElementById('app-pin-input').value.trim() === String(settings.pin)) {
+      const val = document.getElementById('app-pin-input').value.trim();
+      const ownerPin = String(settings.pin || '1234');
+      const mgrPin = String(settings.managerPin || '2222');
+      const chefPin = String(settings.chefPin || '3333');
+
+      let role = null;
+      if (val === ownerPin) role = 'owner';
+      else if (val === mgrPin) role = 'manager';
+      else if (val === chefPin) role = 'chef';
+
+      if (role) {
         document.getElementById('app-pin-input').value = '';
         document.getElementById('app-pin-error').hidden = true;
-        unlock();
+        unlockAs(role);
       } else {
         document.getElementById('app-pin-error').hidden = false;
       }
     });
 
     document.getElementById('lock-app-btn').addEventListener('click', () => {
-      unlocked = false; updateBellLoop();
+      activeRole = null; updateBellLoop();
       document.getElementById('admin-app-shell').hidden = true;
       document.getElementById('admin-login-screen').hidden = false;
     });
@@ -594,11 +715,10 @@
       if (soundOn) playRingChime();
     });
 
-    document.getElementById('silence-ring-btn').addEventListener('click', () => {
-      bellSilenced = true; updateBellLoop();
-    });
+    document.getElementById('silence-ring-btn').addEventListener('click', () => { bellSilenced = true; updateBellLoop(); });
 
     document.querySelectorAll('.admin-tab').forEach((tab) => tab.addEventListener('click', () => {
+      if (tab.hidden) return;
       document.querySelectorAll('.admin-tab').forEach((t) => t.classList.remove('active'));
       document.querySelectorAll('.admin-pane').forEach((p) => p.classList.remove('active'));
       tab.classList.add('active');
@@ -606,9 +726,33 @@
       if (tab.dataset.tab === 'qrcode') initQr();
     }));
 
-    document.getElementById('admin-order-filter').addEventListener('change', (e) => { orderFilter = e.target.value; renderOrders(); });
+    // Order pipeline tabs
+    document.querySelectorAll('.pipe-btn').forEach((btn) => btn.addEventListener('click', () => {
+      activePipe = btn.dataset.pipe;
+      renderOrders();
+    }));
 
-    // Demo test order button to experience ringing + Accept / Reject immediately
+    // Date range filter pills
+    document.querySelectorAll('.df-btn').forEach((btn) => btn.addEventListener('click', () => {
+      dateRange = btn.dataset.range;
+      document.getElementById('custom-date-input').value = '';
+      document.querySelectorAll('.df-btn').forEach((x) => x.classList.remove('active'));
+      btn.classList.add('active');
+      renderOrders();
+    }));
+    document.getElementById('custom-date-input').addEventListener('change', (e) => {
+      if (e.target.value) {
+        customDate = e.target.value;
+        dateRange = 'custom';
+        document.querySelectorAll('.df-btn').forEach((x) => x.classList.remove('active'));
+      } else {
+        dateRange = 'all';
+        document.querySelector('[data-range="all"]').classList.add('active');
+      }
+      renderOrders();
+    });
+
+    // Demo test order button
     document.getElementById('test-ring-btn').addEventListener('click', () => {
       const now = Date.now();
       const testOrder = {
@@ -619,19 +763,17 @@
         customerName: 'Test Customer (Malakwal)',
         phone: '0300-1234567',
         address: 'Main Road, Near Railway Station, Malakwal',
+        locationUrl: 'https://www.google.com/maps?q=32.5546,73.2128',
         payment: 'Cash on Delivery',
         notes: 'Extra green chutney',
         items: [
           { name: 'Peshawari Chicken Karahi', variant: 'Half Kg (500g)', qty: 1, unitPrice: 1350 },
           { name: 'Fresh Butter Naan', variant: '1 pc', qty: 4, unitPrice: 70 },
         ],
-        subtotal: 1630,
-        deliveryFee: 150,
-        total: 1780,
-        status: 'New',
+        subtotal: 1630, deliveryFee: 150, total: 1780, status: 'New',
       };
       orders.unshift(testOrder);
-      bellSilenced = false;
+      activePipe = 'New'; bellSilenced = false;
       saveOrder(testOrder); updateBadges(); renderOrders(); updateBellLoop();
       showToast('Test incoming order ringing!');
     });
@@ -656,20 +798,17 @@
       document.getElementById('dish-editor').hidden = false;
     });
     document.getElementById('cancel-dish-edit').addEventListener('click', () => { document.getElementById('dish-editor').hidden = true; });
-    document.getElementById('ed-photo-preset').addEventListener('change', (e) => {
-      if (!uploadedDishPhoto) document.getElementById('ed-photo-preview').src = e.target.value;
-    });
+    document.getElementById('ed-photo-preset').addEventListener('change', (e) => { if (!uploadedDishPhoto) document.getElementById('ed-photo-preview').src = e.target.value; });
     document.getElementById('ed-photo-file').addEventListener('change', (e) => {
       const f = e.target.files?.[0]; if (!f) return;
       compressImage(f, 700, 0.78, (url) => { uploadedDishPhoto = url; document.getElementById('ed-photo-preview').src = url; showToast('Photo uploaded! Tap Save Dish.'); });
     });
     document.getElementById('add-option-row-btn').addEventListener('click', () => { editorOptions.push({ label: '', price: '' }); renderOptionRows(); });
-    const goSyncBtn = document.getElementById('go-sync-settings-btn');
-    if (goSyncBtn) goSyncBtn.addEventListener('click', () => {
+    document.getElementById('go-sync-settings-btn').addEventListener('click', () => {
+      if (activeRole !== 'owner') return;
       document.querySelector('[data-tab="settings"]').click();
       setTimeout(() => document.getElementById('firebase-config-input').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
     });
-
     document.querySelectorAll('[data-unit-preset]').forEach((b) => b.addEventListener('click', () => {
       const p = b.dataset.unitPreset;
       if (p === 'weight') editorOptions = [{ label: '250g (Paao)', price: 650 }, { label: 'Half Kg (500g)', price: 1250 }, { label: '1 Kg', price: 2400 }, { label: '2 Kg', price: 4700 }];
@@ -682,29 +821,18 @@
 
     document.getElementById('dish-editor').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (activeRole !== 'owner') return showToast('Only Owner can edit menu.');
       const validOpts = editorOptions.filter((o) => o.label.trim() && Number(o.price) > 0).map((o) => ({ label: o.label.trim(), price: Number(o.price) }));
       if (!validOpts.length) return showToast('Add at least 1 valid quantity & price.');
       const id = document.getElementById('ed-id').value;
       const payload = {
-        id: id || `dish-${Date.now()}`,
-        name: document.getElementById('ed-name').value.trim(),
-        category: document.getElementById('ed-category').value,
-        price: validOpts[0].price,
-        options: validOpts,
-        spice: document.getElementById('ed-spice').value,
-        tag: document.getElementById('ed-tag').value,
-        desc: document.getElementById('ed-desc').value.trim() || 'Freshly prepared to order.',
-        image: uploadedDishPhoto || document.getElementById('ed-photo-preset').value,
-        available: true,
+        id: id || `dish-${Date.now()}`, name: document.getElementById('ed-name').value.trim(), category: document.getElementById('ed-category').value,
+        price: validOpts[0].price, options: validOpts, spice: document.getElementById('ed-spice').value, tag: document.getElementById('ed-tag').value,
+        desc: document.getElementById('ed-desc').value.trim() || 'Freshly prepared to order.', image: uploadedDishPhoto || document.getElementById('ed-photo-preset').value, available: true,
       };
-      if (id) {
-        const idx = menu.findIndex((x) => x.id === id);
-        if (idx !== -1) { payload.available = menu[idx].available; menu[idx] = payload; }
-      } else menu.unshift(payload);
-      saveMenu(); renderMenu();
-      document.getElementById('dish-editor').hidden = true;
-      uploadedDishPhoto = null;
-      showToast('Dish & photo saved!');
+      if (id) { const idx = menu.findIndex((x) => x.id === id); if (idx !== -1) { payload.available = menu[idx].available; menu[idx] = payload; } }
+      else menu.unshift(payload);
+      saveMenu(); renderMenu(); document.getElementById('dish-editor').hidden = true; uploadedDishPhoto = null; showToast('Dish & photo saved!');
     });
 
     // Customers actions
@@ -718,8 +846,7 @@
     });
     document.getElementById('export-customers-csv').addEventListener('click', () => {
       const rows = [['Name', 'Phone', 'Orders', 'TotalSpentPKR'], ...buildCustomerList().map((c) => [c.name, c.phone, c.count, c.spent])];
-      const blob = new Blob([rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mh-tikka-customers.csv'; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'mh-tikka-customers.csv'; a.click();
     });
 
     // QR actions
@@ -741,35 +868,36 @@
       w.document.write(`<html><body style="font-family:sans-serif;display:flex;justify-content:center;padding:24px">${document.getElementById('qr-poster').outerHTML}<script>window.onload=()=>window.print();<\/script></body></html>`); w.document.close();
     });
 
-    // Settings
+    // Settings (Owner ONLY)
     document.getElementById('set-hero-upload').addEventListener('change', (e) => {
+      if (activeRole !== 'owner') return;
       const f = e.target.files?.[0]; if (!f) return;
       compressImage(f, 1200, 0.78, (url) => { settings.heroImage = url; saveSettings(); showToast('Hero banner updated!'); });
     });
-    document.getElementById('reset-hero-btn').addEventListener('click', () => { settings.heroImage = 'assets/hero.jpg'; saveSettings(); showToast('Default hero restored.'); });
+    document.getElementById('reset-hero-btn').addEventListener('click', () => { if (activeRole !== 'owner') return; settings.heroImage = 'assets/hero.jpg'; saveSettings(); showToast('Default hero restored.'); });
     document.getElementById('admin-settings-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (activeRole !== 'owner') return showToast('Only Owner can change settings.');
+      const oPin = document.getElementById('set-pin').value.trim();
+      const mPin = document.getElementById('set-manager-pin').value.trim();
+      const cPin = document.getElementById('set-chef-pin').value.trim();
+      if (oPin === mPin || oPin === cPin || mPin === cPin) {
+        showToast('Owner, Manager & Chef PINs must all be different!');
+        return;
+      }
       settings = {
         ...settings,
-        name: document.getElementById('set-name').value.trim(),
-        city: document.getElementById('set-city').value.trim(),
-        eyebrow: document.getElementById('set-eyebrow').value.trim(),
-        subtitle: document.getElementById('set-subtitle').value.trim(),
-        address: document.getElementById('set-address').value.trim(),
-        whatsapp: document.getElementById('set-whatsapp').value.trim(),
-        phone: document.getElementById('set-phone').value.trim(),
-        hoursWeekday: document.getElementById('set-hours-weekday').value.trim(),
-        hoursFriday: document.getElementById('set-hours-friday').value.trim(),
-        hoursWeekend: document.getElementById('set-hours-weekend').value.trim(),
-        minOrderDelivery: Number(document.getElementById('set-min-order').value),
-        deliveryFee: Number(document.getElementById('set-delivery-fee').value),
-        freeDeliveryThreshold: Number(document.getElementById('set-free-threshold').value),
-        pin: document.getElementById('set-pin').value.trim() || '1234',
+        name: document.getElementById('set-name').value.trim(), city: document.getElementById('set-city').value.trim(),
+        eyebrow: document.getElementById('set-eyebrow').value.trim(), subtitle: document.getElementById('set-subtitle').value.trim(),
+        address: document.getElementById('set-address').value.trim(), whatsapp: document.getElementById('set-whatsapp').value.trim(), phone: document.getElementById('set-phone').value.trim(),
+        hoursWeekday: document.getElementById('set-hours-weekday').value.trim(), hoursFriday: document.getElementById('set-hours-friday').value.trim(), hoursWeekend: document.getElementById('set-hours-weekend').value.trim(),
+        minOrderDelivery: Number(document.getElementById('set-min-order').value), deliveryFee: Number(document.getElementById('set-delivery-fee').value), freeDeliveryThreshold: Number(document.getElementById('set-free-threshold').value),
+        pin: oPin, managerPin: mPin, chefPin: cPin,
       };
       saveSettings(); applyBrand();
       document.getElementById('settings-saved').hidden = false;
       setTimeout(() => (document.getElementById('settings-saved').hidden = true), 2600);
-      showToast('All settings saved!');
+      showToast('All settings & staff PINs saved!');
     });
     document.getElementById('export-data-btn').addEventListener('click', () => {
       const a = document.createElement('a');
@@ -798,7 +926,7 @@
     });
     document.getElementById('disconnect-firebase-btn').addEventListener('click', () => disconnectFirebase(false));
 
-    // PWA install for MH Orders
+    // PWA install
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
     document.getElementById('install-admin-btn').addEventListener('click', async () => {
       if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; }
@@ -807,13 +935,9 @@
     document.getElementById('close-install-modal').addEventListener('click', () => (document.getElementById('install-modal').hidden = true));
     document.getElementById('close-install-ok').addEventListener('click', () => (document.getElementById('install-modal').hidden = true));
 
-    // Sync updates from customer tab in same browser live!
+    // Live cross-tab sync in same browser
     window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEYS.orders) {
-        orders = loadJSON(STORAGE_KEYS.orders, []);
-        bellSilenced = false;
-        updateBadges(); renderOrders(); renderCustomers(); updateBellLoop();
-      }
+      if (e.key === STORAGE_KEYS.orders) { orders = loadJSON(STORAGE_KEYS.orders, []); bellSilenced = false; updateBadges(); renderOrders(); renderCustomers(); updateBellLoop(); }
       if (e.key === STORAGE_KEYS.customers) { registeredCustomers = loadJSON(STORAGE_KEYS.customers, []); renderCustomers(); }
       if (e.key === STORAGE_KEYS.reservations) { reservations = loadJSON(STORAGE_KEYS.reservations, []); updateBadges(); renderReservations(); }
     });

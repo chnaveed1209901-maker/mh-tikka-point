@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MH Orders — Restaurant Admin &amp; Order Receiver</title>
+  <title>MH Orders — Admin, Manager &amp; Kitchen App</title>
   <meta name="theme-color" content="#16110d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,28 +14,33 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body class="admin-app-body">
-  <!-- Full-Screen Password / PIN Login (always shows first) -->
+  <!-- Full-Screen Multi-Role PIN Login -->
   <div class="admin-app-login" id="admin-login-screen">
     <div class="admin-app-login-card">
       <img src="assets/icon-admin-192.png" alt="MH Orders" class="admin-app-login-logo" />
       <h1>MH Orders</h1>
-      <p id="login-restaurant-name">MH Tikka Point &amp; Restaurant — Order Receiving App</p>
+      <p id="login-restaurant-name">MH Tikka Point &amp; Restaurant — Staff Login</p>
       <form id="app-pin-form">
-        <input type="password" id="app-pin-input" inputmode="numeric" maxlength="12" placeholder="PIN" autocomplete="off" required />
-        <button type="submit" class="btn btn-primary btn-block btn-lg">Unlock Order Console</button>
+        <input type="password" id="app-pin-input" inputmode="numeric" maxlength="12" placeholder="Enter PIN" autocomplete="off" required />
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Unlock App</button>
       </form>
-      <p class="pin-hint">Default PIN: <strong>1234</strong> (change anytime inside Settings)</p>
+      <div class="role-hint-grid">
+        <div class="role-hint-card" data-fill-hint="owner"><strong>Owner / Admin</strong>Default: 1234</div>
+        <div class="role-hint-card" data-fill-hint="manager"><strong>Manager</strong>Default: 2222</div>
+        <div class="role-hint-card" data-fill-hint="chef"><strong>Chef / Kitchen</strong>Default: 3333</div>
+      </div>
+      <p class="pin-hint">Only <strong>Owner / Admin</strong> can change PINs, prices, photos &amp; timings.</p>
       <p class="pin-error" id="app-pin-error" hidden>Incorrect PIN. Please try again.</p>
-      <div style="margin-top:1.15rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.84rem">
+      <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--border);font-size:0.84rem">
         <a href="index.html" style="color:var(--ember-dark);font-weight:700">Open Customer Menu &rarr;</a>
       </div>
     </div>
   </div>
 
-  <!-- Main Admin Order-Receiving Workspace -->
+  <!-- Main Workspace -->
   <div class="admin-app-shell" id="admin-app-shell" hidden>
     <header class="admin-app-header">
       <div class="admin-app-brand">
@@ -47,6 +52,7 @@
       </div>
 
       <div class="admin-topbar-actions">
+        <span class="role-badge" id="active-role-badge">Owner</span>
         <span class="sync-badge" id="sync-status-badge">Local Mode</span>
         <button type="button" class="btn-ghost" id="sound-toggle-btn">Bell: On</button>
         <button type="button" class="btn-ghost" id="install-admin-btn">Install</button>
@@ -55,54 +61,74 @@
     </header>
 
     <nav class="admin-app-nav" role="tablist">
-      <button type="button" class="admin-tab active" data-tab="orders">Orders <span class="tab-pill" id="tab-orders-count">0</span></button>
-      <button type="button" class="admin-tab" data-tab="menu">Menu &amp; Photos</button>
-      <button type="button" class="admin-tab" data-tab="customers">Customers &amp; Deals</button>
-      <button type="button" class="admin-tab" data-tab="reservations">Reservations <span class="tab-pill" id="tab-res-count">0</span></button>
-      <button type="button" class="admin-tab" data-tab="qrcode">QR Code</button>
-      <button type="button" class="admin-tab" data-tab="settings">Settings &amp; Sync</button>
+      <button type="button" class="admin-tab active" data-tab="orders" data-roles="owner,manager,chef">Orders <span class="tab-pill" id="tab-orders-count">0</span></button>
+      <button type="button" class="admin-tab" data-tab="menu" data-roles="owner">Menu &amp; Photos</button>
+      <button type="button" class="admin-tab" data-tab="customers" data-roles="owner,manager">Customers &amp; Deals</button>
+      <button type="button" class="admin-tab" data-tab="reservations" data-roles="owner,manager">Reservations <span class="tab-pill" id="tab-res-count">0</span></button>
+      <button type="button" class="admin-tab" data-tab="qrcode" data-roles="owner">QR Code</button>
+      <button type="button" class="admin-tab" data-tab="settings" data-roles="owner">Settings &amp; PINs</button>
     </nav>
 
     <main class="admin-app-main">
-      <!-- Ringing Incoming Order Alert Banner -->
+      <!-- Ringing Incoming Order Alert -->
       <div class="ring-banner" id="ring-banner" hidden>
         <div>
           <strong id="ring-banner-title">New Order Ringing!</strong>
-          <span>Tap Accept or Reject below to handle incoming order.</span>
+          <span>Tap Accept or Reject below to respond to the customer.</span>
         </div>
         <button type="button" class="btn btn-outline-light btn-sm" id="silence-ring-btn">Silence Bell</button>
       </div>
 
-      <!-- Local Mode notice (auto-hides once Firebase Live Sync is connected) -->
-      <div class="local-mode-help" id="local-mode-help">
-        <span><strong>Local Mode:</strong> Changes &amp; orders currently save on this phone only. Connect free Firebase in <em>Settings &amp; Sync</em> for live sync across all phones.</span>
-        <button type="button" class="btn btn-outline-dark btn-sm" id="go-sync-settings-btn">Connect Live Sync</button>
+      <!-- Chef Role Notice -->
+      <div class="chef-mode-banner" id="chef-mode-banner" hidden>
+        Kitchen View (Chef): Showing Pending &amp; Preparing orders only. Prices/settings are locked to Owner.
       </div>
 
-      <!-- Tab 1: Orders -->
+      <!-- Local Mode notice (auto-hides when Firebase Live Sync connects) -->
+      <div class="local-mode-help" id="local-mode-help">
+        <span><strong>Local Mode:</strong> Orders currently save on this phone only. Connect free Firebase in <em>Settings &amp; PINs</em> so customer orders ring live on Owner, Manager &amp; Chef phones.</span>
+        <button type="button" class="btn btn-outline-dark btn-sm" id="go-sync-settings-btn" data-roles="owner">Connect Live Sync</button>
+      </div>
+
+      <!-- Tab 1: Orders (Pipeline + Date Filters + KPIs) -->
       <section class="admin-pane active" id="pane-orders">
+        <!-- Date Range Filter (hidden for Chef) -->
+        <div class="date-filter-bar" id="date-filter-bar">
+          <span style="font-size:0.78rem;font-weight:800;color:var(--text-muted);text-transform:uppercase">Period:</span>
+          <button type="button" class="df-btn" data-range="today">Today</button>
+          <button type="button" class="df-btn" data-range="yesterday">Yesterday</button>
+          <button type="button" class="df-btn" data-range="week">This Week</button>
+          <button type="button" class="df-btn" data-range="month">This Month</button>
+          <button type="button" class="df-btn active" data-range="all">All Time</button>
+          <input type="date" id="custom-date-input" class="df-date-input" aria-label="Pick specific date" />
+        </div>
+
         <div class="kpi-row" id="admin-kpis"></div>
+
+        <!-- Order Pipeline Section Tabs -->
+        <div class="order-pipeline-bar" id="order-pipeline-bar" role="tablist" aria-label="Order status sections">
+          <button type="button" class="pipe-btn pipe-new active" data-pipe="New">Pending <span class="pipe-count" id="cnt-new">0</span></button>
+          <button type="button" class="pipe-btn" data-pipe="Preparing">Preparing <span class="pipe-count" id="cnt-prep">0</span></button>
+          <button type="button" class="pipe-btn" data-pipe="Dispatched">On the Way <span class="pipe-count" id="cnt-way">0</span></button>
+          <button type="button" class="pipe-btn" data-pipe="Completed">Delivered <span class="pipe-count" id="cnt-done">0</span></button>
+          <button type="button" class="pipe-btn" data-pipe="Cancelled">Rejected <span class="pipe-count" id="cnt-rej">0</span></button>
+          <button type="button" class="pipe-btn" data-pipe="ALL">All <span class="pipe-count" id="cnt-all">0</span></button>
+        </div>
+
         <div class="pane-toolbar">
           <div>
-            <h3>Live Order Receiving</h3>
-            <p class="pane-note">New orders ring automatically. Accept to start preparing, Dispatch when sent out, or Reject with reason.</p>
+            <h3 id="orders-section-heading">Pending Orders</h3>
+            <p class="pane-note" id="orders-section-note">Orders automatically move between Pending &rarr; Preparing &rarr; On the Way &rarr; Delivered.</p>
           </div>
           <div class="toolbar-actions">
-            <select id="admin-order-filter" class="record-status-select" aria-label="Filter orders">
-              <option value="ALL">All Orders</option>
-              <option value="New">New (Waiting)</option>
-              <option value="Preparing">Preparing</option>
-              <option value="Dispatched">Dispatched</option>
-              <option value="Completed">Completed</option>
-              <option value="Cancelled">Rejected / Cancelled</option>
-            </select>
             <button type="button" class="btn btn-outline-dark btn-sm" id="test-ring-btn">+ Test Order Ring</button>
           </div>
         </div>
+
         <div class="admin-list" id="admin-orders-list"></div>
       </section>
 
-      <!-- Tab 2: Menu, Photos & Weight/Count Options -->
+      <!-- Tab 2: Menu, Photos & Weight/Count Options (Owner ONLY) -->
       <section class="admin-pane" id="pane-menu">
         <div class="cat-manager-card">
           <div class="cat-manager-head">
@@ -121,7 +147,7 @@
         <div class="pane-toolbar">
           <div>
             <h3>Dishes, Photos, Prices &amp; Quantities</h3>
-            <p class="pane-note">Upload photos directly from your phone camera/gallery and set custom prices by Weight (Paao / Half Kg / 1 Kg), Count (2 pcs / 4 pcs / 12 pcs), Plate, or Fixed price.</p>
+            <p class="pane-note">Upload photos from phone camera/gallery and set prices by Weight (Paao / Half Kg / 1 Kg / 2 Kg), Pieces, Plate, Drink, or Fixed price.</p>
           </div>
           <div class="toolbar-actions">
             <button type="button" class="btn btn-primary btn-sm" id="add-dish-btn">+ Add New Dish</button>
@@ -133,7 +159,6 @@
           <h4 id="dish-editor-title">Add / Edit Dish</h4>
           <input type="hidden" id="ed-id" />
 
-          <!-- Photo Preview & Upload -->
           <div class="dish-photo-preview-box">
             <img id="ed-photo-preview" src="assets/tikka.jpg" alt="Dish preview" />
             <div class="photo-preview-actions">
@@ -161,41 +186,16 @@
           </div>
 
           <div class="form-row-3">
-            <div class="form-field">
-              <label for="ed-name">Dish Name</label>
-              <input type="text" id="ed-name" required placeholder="e.g. Chicken Karahi" />
-            </div>
-            <div class="form-field">
-              <label for="ed-category">Category</label>
-              <select id="ed-category" required></select>
-            </div>
-            <div class="form-field">
-              <label for="ed-spice">Spice Level</label>
-              <select id="ed-spice">
-                <option value="Mild">Mild</option>
-                <option value="Medium" selected>Medium</option>
-                <option value="Spicy">Spicy</option>
-              </select>
-            </div>
+            <div class="form-field"><label for="ed-name">Dish Name</label><input type="text" id="ed-name" required placeholder="e.g. Chicken Karahi" /></div>
+            <div class="form-field"><label for="ed-category">Category</label><select id="ed-category" required></select></div>
+            <div class="form-field"><label for="ed-spice">Spice Level</label><select id="ed-spice"><option value="Mild">Mild</option><option value="Medium" selected>Medium</option><option value="Spicy">Spicy</option></select></div>
           </div>
 
           <div class="form-row">
-            <div class="form-field">
-              <label for="ed-desc">Description</label>
-              <input type="text" id="ed-desc" placeholder="Short description of ingredients &amp; taste..." />
-            </div>
-            <div class="form-field">
-              <label for="ed-tag">Highlight Tag</label>
-              <select id="ed-tag">
-                <option value="">None</option>
-                <option value="Popular">Popular</option>
-                <option value="Chef Special">Chef Special</option>
-                <option value="Deal">Deal</option>
-              </select>
-            </div>
+            <div class="form-field"><label for="ed-desc">Description</label><input type="text" id="ed-desc" placeholder="Short description of ingredients &amp; taste..." /></div>
+            <div class="form-field"><label for="ed-tag">Highlight Tag</label><select id="ed-tag"><option value="">None</option><option value="Popular">Popular</option><option value="Chef Special">Chef Special</option><option value="Deal">Deal</option></select></div>
           </div>
 
-          <!-- Flexible Quantity / Weight / Count Builder -->
           <div class="options-builder">
             <div class="options-builder-head">
               <strong>Quantity / Weight / Count &amp; Prices (PKR)</strong>
@@ -266,24 +266,18 @@
       <!-- Tab 4: Reservations -->
       <section class="admin-pane" id="pane-reservations">
         <div class="pane-toolbar">
-          <div>
-            <h3>Table Reservations</h3>
-            <p class="pane-note">Confirm or manage table bookings.</p>
-          </div>
+          <div><h3>Table Reservations</h3><p class="pane-note">Confirm or manage table bookings.</p></div>
         </div>
         <div class="admin-list" id="admin-res-list"></div>
       </section>
 
-      <!-- Tab 5: QR Code for Customer App -->
+      <!-- Tab 5: QR Code (Owner ONLY) -->
       <section class="admin-pane" id="pane-qrcode">
         <div class="qr-layout">
           <div class="qr-controls">
             <h3>Customer Menu QR Code</h3>
-            <p class="pane-note">This QR points to your <strong>Customer Menu App</strong> (not Admin) so customers scan to order &amp; install.</p>
-            <div class="form-field" style="margin-top:1rem">
-              <label for="qr-url-input">Customer App Link</label>
-              <input type="url" id="qr-url-input" />
-            </div>
+            <p class="pane-note">Points to your <strong>Customer Menu App</strong> (not Admin) so customers scan to order &amp; install.</p>
+            <div class="form-field" style="margin-top:1rem"><label for="qr-url-input">Customer App Link</label><input type="url" id="qr-url-input" /></div>
             <div class="qr-btn-row">
               <button type="button" class="btn btn-primary btn-sm" id="qr-generate-btn">Update QR</button>
               <button type="button" class="btn btn-outline-dark btn-sm" id="qr-download-btn">Download Poster PNG</button>
@@ -293,7 +287,7 @@
               <h4>Your Two App Links</h4>
               <ol>
                 <li><strong>Customer App:</strong> <span id="share-customer-url"></span></li>
-                <li><strong>Admin Orders App (Private):</strong> <span id="share-admin-url"></span></li>
+                <li><strong>Staff App (Owner / Manager / Chef):</strong> <span id="share-admin-url"></span></li>
               </ol>
             </div>
           </div>
@@ -309,7 +303,7 @@
         </div>
       </section>
 
-      <!-- Tab 6: Settings & Live Sync -->
+      <!-- Tab 6: Settings, Timings & Staff PINs (Owner ONLY) -->
       <section class="admin-pane" id="pane-settings">
         <form id="admin-settings-form" class="settings-form">
           <h3>Restaurant Details &amp; Hero Banner</h3>
@@ -322,10 +316,7 @@
             <div class="form-field">
               <label>Hero Banner Photo</label>
               <div class="photo-input-row">
-                <label class="btn btn-outline-dark btn-sm upload-btn">
-                  Upload New Hero Banner
-                  <input type="file" id="set-hero-upload" accept="image/*" hidden />
-                </label>
+                <label class="btn btn-outline-dark btn-sm upload-btn">Upload New Hero Banner<input type="file" id="set-hero-upload" accept="image/*" hidden /></label>
                 <button type="button" class="btn-tiny" id="reset-hero-btn">Reset Default</button>
               </div>
             </div>
@@ -336,34 +327,39 @@
             <div class="form-field"><label for="set-whatsapp">WhatsApp Number (92XXXXXXXXXX)</label><input type="text" id="set-whatsapp" required /></div>
             <div class="form-field"><label for="set-phone">Display Phone</label><input type="text" id="set-phone" required /></div>
           </div>
+
+          <h3 style="margin-top:1.15rem">Shop Opening Timings</h3>
           <div class="form-row-3">
             <div class="form-field"><label for="set-hours-weekday">Mon–Thu Hours</label><input type="text" id="set-hours-weekday" required /></div>
             <div class="form-field"><label for="set-hours-friday">Friday Hours</label><input type="text" id="set-hours-friday" required /></div>
             <div class="form-field"><label for="set-hours-weekend">Sat–Sun Hours</label><input type="text" id="set-hours-weekend" required /></div>
           </div>
 
-          <h3 style="margin-top:1.25rem">Delivery Rules &amp; Admin PIN</h3>
-          <div class="form-row-4">
+          <h3 style="margin-top:1.15rem">Delivery Rules</h3>
+          <div class="form-row-3">
             <div class="form-field"><label for="set-min-order">Min. Delivery Order (PKR)</label><input type="number" id="set-min-order" min="0" required /></div>
             <div class="form-field"><label for="set-delivery-fee">Delivery Fee (PKR)</label><input type="number" id="set-delivery-fee" min="0" required /></div>
             <div class="form-field"><label for="set-free-threshold">Free Delivery Above (PKR)</label><input type="number" id="set-free-threshold" min="0" required /></div>
-            <div class="form-field"><label for="set-pin">Admin PIN</label><input type="text" id="set-pin" minlength="4" maxlength="12" required /></div>
+          </div>
+
+          <h3 style="margin-top:1.15rem">Staff Login PINs (Multiple Logins — Keep Unique!)</h3>
+          <div class="form-row-3">
+            <div class="form-field"><label for="set-pin">Owner / Admin PIN (Full Access)</label><input type="text" id="set-pin" minlength="4" maxlength="12" required /></div>
+            <div class="form-field"><label for="set-manager-pin">Manager PIN (Orders &amp; Reports)</label><input type="text" id="set-manager-pin" minlength="4" maxlength="12" required /></div>
+            <div class="form-field"><label for="set-chef-pin">Chef / Kitchen PIN (Prep Only)</label><input type="text" id="set-chef-pin" minlength="4" maxlength="12" required /></div>
           </div>
 
           <div class="settings-actions">
-            <button type="submit" class="btn btn-primary">Save All Settings</button>
+            <button type="submit" class="btn btn-primary">Save All Settings &amp; PINs</button>
             <button type="button" class="btn btn-outline-dark" id="export-data-btn">Download Backup (JSON)</button>
-            <label class="btn btn-outline-dark upload-btn">
-              Restore Backup (JSON)
-              <input type="file" id="import-data-input" accept="application/json" hidden />
-            </label>
+            <label class="btn btn-outline-dark upload-btn">Restore Backup (JSON)<input type="file" id="import-data-input" accept="application/json" hidden /></label>
           </div>
-          <p class="settings-saved" id="settings-saved" hidden>All settings saved!</p>
+          <p class="settings-saved" id="settings-saved" hidden>All settings, timings &amp; staff PINs saved!</p>
         </form>
 
         <div class="settings-form" style="margin-top:1rem">
           <h3>Live Cloud Sync (Real-Time Across All Phones)</h3>
-          <p class="pane-note" style="margin-bottom:0.85rem">Paste your free Google Firebase Web Config JSON (Firestore enabled) so every customer order rings live on your mobile Admin app immediately.</p>
+          <p class="pane-note" style="margin-bottom:0.85rem">Paste your free Google Firebase Web Config JSON (Firestore enabled) so every customer order rings live on Owner, Manager &amp; Chef phones simultaneously.</p>
           <div class="form-field">
             <label for="firebase-config-input">Firebase Config JSON</label>
             <textarea id="firebase-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
@@ -388,7 +384,7 @@
       <div class="install-steps">
         <p><strong>Android (Chrome):</strong> Tap menu (<strong>⋮</strong>) &rarr; <strong>Install app</strong> / <strong>Add to Home screen</strong>.</p>
         <p><strong>iPhone (Safari):</strong> Tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong>.</p>
-        <p class="install-note">This installs <strong>MH Orders</strong> directly with its own bell icon — opening straight to your PIN login &amp; order console!</p>
+        <p class="install-note">Owner, Manager &amp; Chef can each install <strong>MH Orders</strong> on their own phone and sign in with their separate PIN!</p>
       </div>
       <button type="button" class="btn btn-primary btn-block" id="close-install-ok">Got It</button>
     </div>
@@ -397,6 +393,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/qrcode.min.js"></script>
-  <script src="admin.js?v=6"></script>
+  <script src="admin.js?v=7"></script>
 </body>
 </html>

@@ -261,6 +261,7 @@
   let activeCategory = 'All';
   let searchQuery = '';
   let orderType = 'delivery';
+  let capturedLocation = null;
   let adminOrderFilter = 'ALL';
   let adminUnlocked = false;
   let selectedDish = null;
@@ -684,6 +685,7 @@
       `Phone: ${order.phone}`,
     ];
     if (order.type === 'delivery' && order.address) lines.push(`Address: ${order.address}`);
+    if (order.locationUrl) lines.push(`Location Pin: ${order.locationUrl}`);
     if (order.type === 'dinein' && order.table) lines.push(`Table: ${order.table}`);
     lines.push('', '*Items:*');
     order.items.forEach((it) => {
@@ -1259,10 +1261,7 @@
         showCheckoutError('Please enter a valid Mobile / WhatsApp number (e.g. 0300-1234567).', phoneEl);
         return;
       }
-      if (orderType === 'delivery' && !address) {
-        showCheckoutError('Please enter your Delivery Address in Malakwal above (or switch to Takeaway).', addrEl);
-        return;
-      }
+      const finalAddress = address || (orderType === 'delivery' && !capturedLocation ? 'Not provided — please call to confirm location' : '');
 
       // Save/update signed-in customer phone automatically
       currentCustomer = { name: customerName, phone, address: address || (currentCustomer && currentCustomer.address) || '' };
@@ -1278,7 +1277,8 @@
         type: orderType,
         customerName,
         phone,
-        address,
+        address: finalAddress,
+        locationUrl: capturedLocation ? capturedLocation.url : '',
         table,
         payment,
         notes,
@@ -1297,6 +1297,8 @@
       const waUrl = `https://wa.me/${cleanWaNumber(settings.whatsapp)}?text=${encodeURIComponent(waText)}`;
 
       cart = [];
+      capturedLocation = null;
+      const gpsSt = document.getElementById('co-gps-status'); if (gpsSt) gpsSt.textContent = '';
       saveJSON(STORAGE_KEYS.cart, cart);
       updateCartUI();
       renderMenu();
@@ -2315,6 +2317,31 @@
 
     document.getElementById('place-wa-order-btn').addEventListener('click', () => handleCheckout(true));
     document.getElementById('place-direct-order-btn').addEventListener('click', () => handleCheckout(false));
+
+    const gpsBtn = document.getElementById('co-gps-btn');
+    if (gpsBtn) {
+      gpsBtn.addEventListener('click', () => {
+        const st = document.getElementById('co-gps-status');
+        if (!navigator.geolocation) {
+          st.textContent = 'GPS not supported on this browser';
+          return;
+        }
+        st.textContent = 'Getting location...';
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lng = pos.coords.longitude.toFixed(6);
+            capturedLocation = { lat, lng, url: `https://www.google.com/maps?q=${lat},${lng}` };
+            st.textContent = '✓ GPS location attached';
+            showToast('GPS location added to your order!');
+          },
+          () => {
+            st.textContent = 'Permission denied — we can call you';
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    }
 
     // Dish Detail Modal
     document.getElementById('close-dish-modal').addEventListener('click', () => {
