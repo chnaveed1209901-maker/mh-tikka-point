@@ -1075,6 +1075,11 @@
       minAlert.textContent = `Minimum order for delivery is ${formatPKR(totals.minDel)}. Please add ${formatPKR(totals.minDel - totals.subtotal)} more, or switch to Takeaway.`;
     } else {
       minAlert.hidden = true;
+      const errBox = document.getElementById('checkout-error-box');
+      if (errBox && !errBox.hidden && errBox.textContent.includes('Minimum delivery')) {
+        errBox.hidden = true;
+        errBox.textContent = '';
+      }
     }
 
     itemsList.innerHTML = cart
