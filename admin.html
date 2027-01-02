@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body class="admin-app-body">
   <!-- Full-Screen Password / PIN Login (always shows first) -->
@@ -71,6 +71,12 @@
           <span>Tap Accept or Reject below to handle incoming order.</span>
         </div>
         <button type="button" class="btn btn-outline-light btn-sm" id="silence-ring-btn">Silence Bell</button>
+      </div>
+
+      <!-- Local Mode notice (auto-hides once Firebase Live Sync is connected) -->
+      <div class="local-mode-help" id="local-mode-help">
+        <span><strong>Local Mode:</strong> Changes &amp; orders currently save on this phone only. Connect free Firebase in <em>Settings &amp; Sync</em> for live sync across all phones.</span>
+        <button type="button" class="btn btn-outline-dark btn-sm" id="go-sync-settings-btn">Connect Live Sync</button>
       </div>
 
       <!-- Tab 1: Orders -->
@@ -196,10 +202,11 @@
               <button type="button" class="btn-tiny" id="add-option-row-btn">+ Add Custom Option</button>
             </div>
             <div class="unit-presets">
-              <button type="button" class="preset-pill" data-unit-preset="weight">Weight (Paao / Half Kg / 1 Kg)</button>
-              <button type="button" class="preset-pill" data-unit-preset="count">Count (2 pcs / 4 pcs / 6 pcs)</button>
+              <button type="button" class="preset-pill" data-unit-preset="weight">Weight (Paao / Half Kg / 1 Kg / 2 Kg)</button>
+              <button type="button" class="preset-pill" data-unit-preset="count">Pieces (1 / 2 / 4 / 6 / 12 pcs)</button>
               <button type="button" class="preset-pill" data-unit-preset="plate">Plate (Half / Full Plate)</button>
-              <button type="button" class="preset-pill" data-unit-preset="single">Single (1 pc Fixed)</button>
+              <button type="button" class="preset-pill" data-unit-preset="drink">Drink (Regular / 500ml / 1.5L)</button>
+              <button type="button" class="preset-pill" data-unit-preset="single">Fixed (1 pc)</button>
             </div>
             <div class="options-rows" id="ed-options-rows"></div>
           </div>
@@ -210,20 +217,7 @@
           </div>
         </form>
 
-        <div class="admin-menu-table-wrap">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Dish &amp; Photo</th>
-                <th>Category</th>
-                <th>Quantity / Prices</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="admin-menu-tbody"></tbody>
-          </table>
-        </div>
+        <div class="admin-dish-cards" id="admin-menu-tbody"></div>
       </section>
 
       <!-- Tab 3: Customers & Deals -->
@@ -403,6 +397,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/qrcode.min.js"></script>
-  <script src="admin.js"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>

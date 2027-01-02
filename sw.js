@@ -1,11 +1,11 @@
-const CACHE_NAME = 'mh-tikka-v4';
+const CACHE_NAME = 'mh-tikka-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
   './admin.html',
-  './styles.css',
-  './app.js',
-  './admin.js',
+  './styles.css?v=5',
+  './app.js?v=5',
+  './admin.js?v=5',
   './manifest.json',
   './manifest-admin.json',
   './vendor/qrcode.min.js',

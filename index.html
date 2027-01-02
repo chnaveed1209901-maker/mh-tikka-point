@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- Header / Navigation -->
@@ -511,6 +511,7 @@
         <div class="total-row" id="cart-delivery-row"><span>Delivery Fee</span><span id="cart-delivery-fee">Rs. 150</span></div>
         <div class="total-row grand"><span>Total Payable</span><strong id="cart-grand-total">Rs. 0</strong></div>
       </div>
+      <div class="checkout-error-box" id="checkout-error-box" role="alert" hidden></div>
       <div class="checkout-btns">
         <button type="button" class="btn btn-whatsapp btn-block" id="place-wa-order-btn">
           Place Order &amp; Send on WhatsApp
@@ -1046,6 +1047,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/qrcode.min.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

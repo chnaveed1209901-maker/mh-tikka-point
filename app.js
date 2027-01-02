@@ -231,6 +231,8 @@
 
   const ORDER_STATUSES = ['New', 'Preparing', 'Dispatched', 'Completed', 'Cancelled'];
 
+  const deepClone = (v) => JSON.parse(JSON.stringify(v));
+
   // Migrate smoothly from v1 keys if present
   function migrateLoad(v2Key, v1Key, fallback) {
     try {
@@ -240,9 +242,9 @@
         const v1 = localStorage.getItem(v1Key);
         if (v1) return { ...(Array.isArray(fallback) ? [] : fallback), ...JSON.parse(v1) };
       }
-      return structuredClone(fallback);
+      return deepClone(fallback);
     } catch {
-      return structuredClone(fallback);
+      return deepClone(fallback);
     }
   }
 
@@ -281,10 +283,10 @@
   function loadJSON(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
-      if (!raw) return structuredClone(fallback);
+      if (!raw) return deepClone(fallback);
       return JSON.parse(raw);
     } catch {
-      return structuredClone(fallback);
+      return deepClone(fallback);
     }
   }
 
@@ -1180,81 +1182,119 @@
     document.getElementById('dish-modal-price').textContent = formatPKR(unit * selectedDishQty);
   }
 
+  function showCheckoutError(msg, focusEl) {
+    const box = document.getElementById('checkout-error-box');
+    document.querySelectorAll('.input-error').forEach((el) => el.classList.remove('input-error'));
+    if (!msg) {
+      if (box) { box.hidden = true; box.textContent = ''; }
+      return;
+    }
+    if (box) {
+      box.textContent = msg;
+      box.hidden = false;
+    }
+    if (focusEl) {
+      focusEl.classList.add('input-error');
+      try {
+        focusEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        focusEl.focus();
+      } catch {}
+    }
+    showToast(msg);
+  }
+
   // Checkout
   function handleCheckout(sendWhatsApp) {
-    if (cart.length === 0) return;
-    const totals = getTotals();
-    if (totals.belowMinimum) {
-      showToast(`Min. delivery order is ${formatPKR(totals.minDel)}. Add more items or pick Takeaway.`);
-      return;
-    }
+    try {
+      showCheckoutError('');
+      if (cart.length === 0) {
+        showCheckoutError('Your cart is empty. Please add dishes first.');
+        return;
+      }
+      const totals = getTotals();
+      if (totals.belowMinimum) {
+        showCheckoutError(`Minimum delivery order is ${formatPKR(totals.minDel)}. Please add ${formatPKR(totals.minDel - totals.subtotal)} more, or switch to Takeaway.`);
+        return;
+      }
 
-    const customerName = document.getElementById('co-name').value.trim();
-    const phone = document.getElementById('co-phone').value.trim();
-    const address = document.getElementById('co-address').value.trim();
-    const table = document.getElementById('co-table').value.trim();
-    const payment = document.getElementById('co-payment').value;
-    const notes = document.getElementById('co-notes').value.trim();
+      const nameEl = document.getElementById('co-name');
+      const phoneEl = document.getElementById('co-phone');
+      const addrEl = document.getElementById('co-address');
+      const customerName = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      const address = addrEl.value.trim();
+      const table = document.getElementById('co-table').value.trim();
+      const payment = document.getElementById('co-payment').value;
+      const notes = document.getElementById('co-notes').value.trim();
 
-    if (!customerName || !phone) {
-      openCustomerLoginModal();
-      showToast('Please sign in with your name and phone number first.');
-      return;
-    }
-    if (orderType === 'delivery' && !address) {
-      showToast('Please enter your delivery address.');
-      return;
-    }
+      if (!customerName) {
+        showCheckoutError('Please enter your Name above to place your order.', nameEl);
+        return;
+      }
+      if (!phone || phone.replace(/\D/g, '').length < 10) {
+        showCheckoutError('Please enter a valid Mobile / WhatsApp number (e.g. 0300-1234567).', phoneEl);
+        return;
+      }
+      if (orderType === 'delivery' && !address) {
+        showCheckoutError('Please enter your Delivery Address in Malakwal above (or switch to Takeaway).', addrEl);
+        return;
+      }
 
-    // Save/update signed-in customer phone automatically
-    currentCustomer = { name: customerName, phone, address: address || (currentCustomer && currentCustomer.address) || '' };
-    saveJSON(STORAGE_KEYS.currentCustomer, currentCustomer);
-    saveCustomerRecord(currentCustomer);
-    updateCustomerAuthUI();
+      // Save/update signed-in customer phone automatically
+      currentCustomer = { name: customerName, phone, address: address || (currentCustomer && currentCustomer.address) || '' };
+      saveJSON(STORAGE_KEYS.currentCustomer, currentCustomer);
+      saveCustomerRecord(currentCustomer);
+      updateCustomerAuthUI();
 
-    const now = Date.now();
-    const order = {
-      id: `MH-${now.toString().slice(-5)}`,
-      timestamp: now,
-      createdAt: new Date(now).toLocaleString('en-PK'),
-      type: orderType,
-      customerName,
-      phone,
-      address,
-      table,
-      payment,
-      notes,
-      items: structuredClone(cart),
-      subtotal: totals.subtotal,
-      deliveryFee: totals.deliveryFee,
-      total: totals.total,
-      status: 'New',
-    };
+      const now = Date.now();
+      const order = {
+        id: `MH-${now.toString().slice(-5)}`,
+        timestamp: now,
+        createdAt: new Date(now).toLocaleString('en-PK'),
+        type: orderType,
+        customerName,
+        phone,
+        address,
+        table,
+        payment,
+        notes,
+        items: deepClone(cart),
+        subtotal: totals.subtotal,
+        deliveryFee: totals.deliveryFee,
+        total: totals.total,
+        status: 'New',
+      };
 
-    orders.unshift(order);
-    saveOrder(order);
-    localStorage.setItem(STORAGE_KEYS.lastOrderId, order.id);
+      orders.unshift(order);
+      saveOrder(order);
+      localStorage.setItem(STORAGE_KEYS.lastOrderId, order.id);
 
-    const waText = buildWhatsAppOrderText(order);
-    const waUrl = `https://wa.me/${cleanWaNumber(settings.whatsapp)}?text=${encodeURIComponent(waText)}`;
+      const waText = buildWhatsAppOrderText(order);
+      const waUrl = `https://wa.me/${cleanWaNumber(settings.whatsapp)}?text=${encodeURIComponent(waText)}`;
 
-    cart = [];
-    saveJSON(STORAGE_KEYS.cart, cart);
-    updateCartUI();
-    renderMenu();
-    closeCartDrawer();
-    updateAdminBadges();
+      cart = [];
+      saveJSON(STORAGE_KEYS.cart, cart);
+      updateCartUI();
+      renderMenu();
+      closeCartDrawer();
+      updateAdminBadges();
 
-    document.getElementById('track-query-input').value = order.id;
-    renderTrackResults(order.id);
+      document.getElementById('track-query-input').value = order.id;
+      renderTrackResults(order.id);
 
-    document.getElementById('oc-order-id').textContent = `Order ID: ${order.id} • ${order.type.toUpperCase()}`;
-    document.getElementById('oc-summary').textContent = waText.replace(/\*/g, '');
-    document.getElementById('oc-wa-link').href = waUrl;
-    document.getElementById('order-confirm-modal').hidden = false;
+      document.getElementById('oc-order-id').textContent = `Order ID: ${order.id} • ${order.type.toUpperCase()}`;
+      document.getElementById('oc-summary').textContent = waText.replace(/\*/g, '');
+      document.getElementById('oc-wa-link').href = waUrl;
+      document.getElementById('order-confirm-modal').hidden = false;
 
-    if (sendWhatsApp) {
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (sendWhatsApp) {
+        const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!opened) {
+          showToast('Order saved! Tap the green WhatsApp button to send your receipt.');
+        }
+      }
+    } catch (err) {
+      showCheckoutError(`Could not place order: ${err.message || 'Unknown error'}. Please try again.`);
     }
   }
 
@@ -1953,8 +1993,8 @@
 
     document.getElementById('reset-menu-btn').addEventListener('click', () => {
       if (!confirm('Reset the menu back to the default sample dishes?')) return;
-      menu = structuredClone(DEFAULT_MENU);
-      categories = structuredClone(DEFAULT_CATEGORIES);
+      menu = deepClone(DEFAULT_MENU);
+      categories = deepClone(DEFAULT_CATEGORIES);
       saveCategories();
       saveMenu();
       renderCategories();

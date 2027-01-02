@@ -50,7 +50,8 @@
     { id: 'mint-raita', name: 'Fresh Mint Zeera Raita', category: 'Tandoor & Sides', price: 140, spice: 'Mild', tag: '', desc: 'Chilled thick yogurt with fresh mint and roasted cumin.', image: 'assets/raita.jpg', available: true, options: [{ label: '1 Bowl', price: 140 }] },
   ];
 
-  const loadJSON = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : structuredClone(fb); } catch { return structuredClone(fb); } };
+  const deepClone = (v) => JSON.parse(JSON.stringify(v));
+  const loadJSON = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : deepClone(fb); } catch { return deepClone(fb); } };
   const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { showToast('Storage full — try smaller photo.'); } };
   const formatPKR = (n) => `Rs. ${Number(n || 0).toLocaleString('en-PK')}`;
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -187,6 +188,7 @@
       fbDb = window.firebase.firestore();
       saveJSON(STORAGE_KEYS.firebaseConfig, cfg);
       badge.textContent = 'Live Cloud Sync'; badge.classList.add('live');
+      const lm = document.getElementById('local-mode-help'); if (lm) lm.hidden = true;
       if (msg) msg.textContent = `Connected to Firebase: ${cfg.projectId}`;
 
       fbUnsubs.push(fbDb.collection('app_config').doc('settings').onSnapshot((doc) => {
@@ -238,6 +240,7 @@
     fbUnsubs = []; fbDb = null;
     document.getElementById('sync-status-badge').textContent = 'Local Mode';
     document.getElementById('sync-status-badge').classList.remove('live');
+    const lm = document.getElementById('local-mode-help'); if (lm) lm.hidden = false;
     if (!silent) { localStorage.removeItem(STORAGE_KEYS.firebaseConfig); showToast('Switched to Local Mode'); }
   }
 
@@ -400,38 +403,39 @@
   }
 
   function renderMenu() {
-    const tbody = document.getElementById('admin-menu-tbody');
-    tbody.innerHTML = menu.map((d) => {
+    const container = document.getElementById('admin-menu-tbody');
+    container.innerHTML = menu.map((d) => {
       const opts = getDishOptions(d);
       return `
-      <tr>
-        <td>
-          <div class="tbl-dish">
-            <img src="${esc(d.image)}" alt="${esc(d.name)}" />
-            <div><strong>${esc(d.name)}</strong><div style="font-size:0.75rem;color:var(--text-muted)">${esc(d.desc).slice(0, 48)}</div></div>
+      <article class="admin-dish-card ${d.available ? '' : 'sold-out'}">
+        <div class="adc-top">
+          <img src="${esc(d.image)}" alt="${esc(d.name)}" />
+          <div class="adc-info">
+            <strong>${esc(d.name)}</strong>
+            <div class="adc-cat">${esc(d.category)} &bull; ${esc(d.spice || 'Medium')}</div>
+            <p class="adc-desc">${esc(d.desc)}</p>
           </div>
-        </td>
-        <td>${esc(d.category)}</td>
-        <td style="font-size:0.82rem">${opts.map((o) => `<div><strong>${esc(o.label)}</strong>: ${formatPKR(o.price)}</div>`).join('')}</td>
-        <td><button type="button" class="btn-tiny" data-tog="${esc(d.id)}">${d.available ? 'In Stock' : 'Sold Out'}</button></td>
-        <td>
-          <div class="tbl-actions">
-            <button type="button" class="btn-tiny" data-edit="${esc(d.id)}">Edit</button>
-            <button type="button" class="btn-tiny btn-tiny-danger" data-del="${esc(d.id)}">Delete</button>
-          </div>
-        </td>
-      </tr>`;
+        </div>
+        <div class="adc-opts">
+          ${opts.map((o) => `<span class="adc-opt-chip"><strong>${esc(o.label)}</strong>: ${formatPKR(o.price)}</span>`).join('')}
+        </div>
+        <div class="adc-actions">
+          <button type="button" class="adc-btn-edit" data-edit="${esc(d.id)}">Edit Photo / Price / Qty</button>
+          <button type="button" class="adc-btn-stock ${d.available ? '' : 'is-out'}" data-tog="${esc(d.id)}">${d.available ? 'In Stock' : 'Sold Out'}</button>
+          <button type="button" class="adc-btn-del" data-del="${esc(d.id)}" title="Delete">Delete</button>
+        </div>
+      </article>`;
     }).join('');
 
-    tbody.querySelectorAll('[data-tog]').forEach((b) => b.addEventListener('click', () => {
+    container.querySelectorAll('[data-tog]').forEach((b) => b.addEventListener('click', () => {
       const d = menu.find((x) => x.id === b.dataset.tog);
-      if (d) { d.available = !d.available; saveMenu(); renderMenu(); }
+      if (d) { d.available = !d.available; saveMenu(); renderMenu(); showToast(`${d.name}: ${d.available ? 'In Stock' : 'Sold Out'}`); }
     }));
-    tbody.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+    container.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
       if (!confirm('Delete this dish?')) return;
       menu = menu.filter((x) => x.id !== b.dataset.del); saveMenu(); renderMenu(); showToast('Dish deleted');
     }));
-    tbody.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => {
+    container.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => {
       const d = menu.find((x) => x.id === b.dataset.edit);
       if (!d) return;
       uploadedDishPhoto = d.image.startsWith('data:') ? d.image : null;
@@ -445,10 +449,10 @@
       document.getElementById('ed-desc').value = d.desc || '';
       document.getElementById('ed-photo-preview').src = d.image;
       if (!d.image.startsWith('data:')) document.getElementById('ed-photo-preset').value = d.image;
-      editorOptions = structuredClone(getDishOptions(d));
+      editorOptions = deepClone(getDishOptions(d));
       renderOptionRows();
       document.getElementById('dish-editor').hidden = false;
-      document.getElementById('ed-name').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('dish-editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
   }
 
@@ -660,11 +664,18 @@
       compressImage(f, 700, 0.78, (url) => { uploadedDishPhoto = url; document.getElementById('ed-photo-preview').src = url; showToast('Photo uploaded! Tap Save Dish.'); });
     });
     document.getElementById('add-option-row-btn').addEventListener('click', () => { editorOptions.push({ label: '', price: '' }); renderOptionRows(); });
+    const goSyncBtn = document.getElementById('go-sync-settings-btn');
+    if (goSyncBtn) goSyncBtn.addEventListener('click', () => {
+      document.querySelector('[data-tab="settings"]').click();
+      setTimeout(() => document.getElementById('firebase-config-input').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+    });
+
     document.querySelectorAll('[data-unit-preset]').forEach((b) => b.addEventListener('click', () => {
       const p = b.dataset.unitPreset;
-      if (p === 'weight') editorOptions = [{ label: '250g (Paao)', price: 650 }, { label: 'Half Kg (500g)', price: 1250 }, { label: '1 Kg', price: 2400 }];
-      if (p === 'count') editorOptions = [{ label: '2 pcs', price: 320 }, { label: '4 pcs', price: 600 }, { label: '6 pcs', price: 880 }];
+      if (p === 'weight') editorOptions = [{ label: '250g (Paao)', price: 650 }, { label: 'Half Kg (500g)', price: 1250 }, { label: '1 Kg', price: 2400 }, { label: '2 Kg', price: 4700 }];
+      if (p === 'count') editorOptions = [{ label: '1 pc', price: 180 }, { label: '2 pcs', price: 340 }, { label: '4 pcs', price: 650 }, { label: '6 pcs', price: 960 }, { label: '12 pcs', price: 1850 }];
       if (p === 'plate') editorOptions = [{ label: 'Half Plate', price: 650 }, { label: 'Full Plate', price: 1200 }];
+      if (p === 'drink') editorOptions = [{ label: 'Regular', price: 80 }, { label: '500ml', price: 130 }, { label: '1.5L', price: 260 }];
       if (p === 'single') editorOptions = [{ label: '1 pc', price: 100 }];
       renderOptionRows();
     }));
