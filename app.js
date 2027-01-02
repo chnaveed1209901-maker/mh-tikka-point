@@ -423,6 +423,25 @@
     syncDoc('reviews', rev.id, rev);
   }
 
+  function saveCustomerRecord(profile) {
+    const key = normalizePhone(profile && profile.phone);
+    if (!key) return;
+    const now = Date.now();
+    const record = {
+      id: key,
+      name: profile.name || 'Customer',
+      phone: profile.phone,
+      address: profile.address || '',
+      lastSeen: new Date(now).toLocaleString('en-PK'),
+      timestamp: now,
+    };
+    const idx = registeredCustomers.findIndex((c) => normalizePhone(c.phone) === key);
+    if (idx !== -1) registeredCustomers[idx] = { ...registeredCustomers[idx], ...record };
+    else registeredCustomers.unshift(record);
+    saveJSON(STORAGE_KEYS.customers, registeredCustomers);
+    syncDoc('customers', key, record);
+  }
+
   // Dynamic Firebase SDK loader (optional — only loads when user pastes Firebase config)
   function loadScript(src) {
     return new Promise((resolve, reject) => {
